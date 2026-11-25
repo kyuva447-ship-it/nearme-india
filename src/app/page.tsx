@@ -21,6 +21,7 @@ import {
   QrCode,
 } from 'lucide-react';
 import NearMePlatform from '@/components/NearMePlatform';
+import ViralShareBar from '@/components/ViralShareBar';
 import { COPY_BY_LANG, normalizeLang } from '@/lib/i18n';
 import { SEEDED_MERCHANTS } from '@/lib/seeded-marketplace';
 import type { SupportedLang } from '@/lib/autonomousStore';
@@ -711,6 +712,13 @@ export default function Home() {
             })}
           </div>
         </section>
+        {/* Built-in Viral Share Strip */}
+        <ViralShareBar
+          title="NearMe India — Free Hospital & Workshop Bill Checker, Verified Local Shops & 15/85 Razorpay Escrow"
+          url="https://www.nearme-india.org"
+          summary="Audit any Indian bill in 60s, find verified shops, or list your business free with 2 customer leads."
+          heading="Help friends save money on bills & help local shops grow — Share NearMe India"
+        />
       </main>
 
       {/* Clean Compliance Footer */}
@@ -721,6 +729,7 @@ export default function Home() {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/shops" className="text-cyan-300 hover:text-cyan-200 font-semibold">Live Shops Directory</Link>
+            <Link href="/guides" className="text-emerald-300 hover:text-emerald-200 font-semibold">Bill &amp; Business Guides</Link>
             <Link href="/card" className="text-amber-300 hover:text-amber-200 font-semibold">Free Shop QR Card</Link>
             <Link href="/about" className="hover:text-white">About</Link>
             <Link href="/pricing" className="hover:text-white">Pricing</Link>
@@ -728,6 +737,7 @@ export default function Home() {
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/refund-policy" className="hover:text-white">Refund Policy</Link>
             <Link href="/shipping-policy" className="hover:text-white">Shipping Policy</Link>
+            <a href="/rss.xml" className="hover:text-white">RSS</a>
             <Link href="/contact" className="text-emerald-300 hover:text-emerald-200 font-semibold">
               24/7 Self-Support
             </Link>

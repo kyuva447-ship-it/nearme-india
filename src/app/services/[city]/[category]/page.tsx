@@ -111,11 +111,24 @@ export async function generateMetadata({
   params: { city: string; category: string };
 }): Promise<Metadata> {
   const data = await getCategoryData(params.city, params.category);
+  const canonical = `https://www.nearme-india.org/services/${data.slugPath}`;
   return {
     title: `${data.title} | NearMe India`,
     description: data.description,
     alternates: {
-      canonical: `https://www.nearme-india.org/services/${data.slugPath}`,
+      canonical,
+    },
+    openGraph: {
+      title: `${data.title} | NearMe India`,
+      description: data.description,
+      url: canonical,
+      siteName: 'NearMe India',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${data.title} | NearMe India`,
+      description: data.description,
     },
   };
 }
@@ -126,9 +139,48 @@ export default async function ProgrammaticCityCategoryPage({
   params: { city: string; category: string };
 }) {
   const data = await getCategoryData(params.city, params.category);
+  const canonical = `https://www.nearme-india.org/services/${data.slugPath}`;
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.nearme-india.org' },
+        { '@type': 'ListItem', position: 2, name: 'Shops', item: 'https://www.nearme-india.org/shops' },
+        { '@type': 'ListItem', position: 3, name: `${data.formattedCategory} in ${data.formattedCity}`, item: canonical },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: `How do I verify ${data.formattedCategory} prices in ${data.formattedCity}?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `Upload your estimate or bill on NearMe India to check charges against fair ${data.formattedCity} benchmarks and compare GSTIN-verified local providers.`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: `How can a ${data.formattedCategory} business in ${data.formattedCity} get listed free?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `Visit https://www.nearme-india.org/claim to register in 30 seconds for free, unlock 2 complimentary customer leads, and download a free Counter QR Standee.`,
+          },
+        },
+      ],
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-950 text-white relative overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-12">
         <nav className="flex items-center gap-2 text-xs font-bold text-slate-400">
           <Link href="/" className="hover:text-white">

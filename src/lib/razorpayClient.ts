@@ -3,6 +3,7 @@ export function triggerNearMeCheckout({
   amountInRupees,
   actionType,
   metadata,
+  phoneOverride,
   onSuccess,
   onFallback,
   onAuthRequired,
@@ -11,14 +12,18 @@ export function triggerNearMeCheckout({
   amountInRupees: number;
   actionType: string;
   metadata?: Record<string, string | number>;
+  phoneOverride?: string;
   onSuccess: (paymentId: string) => void;
   onFallback: () => void;
   onAuthRequired?: () => void;
 }) {
-  const phone = typeof window !== 'undefined' ? localStorage.getItem('nearme_user_phone') : null;
+  const savedPhone =
+    typeof window !== 'undefined' ? localStorage.getItem('nearme_user_phone') : null;
+  const rawPhone = (phoneOverride || savedPhone || '').replace(/\D/g, '').slice(-10);
+  const phone = /^[6-9]\d{9}$/.test(rawPhone) ? rawPhone : undefined;
 
-  if (!phone) {
-    if (onAuthRequired) onAuthRequired();
+  if (!phone && onAuthRequired) {
+    onAuthRequired();
     return;
   }
 
@@ -106,9 +111,7 @@ export function triggerNearMeCheckout({
             onFallback();
           }
         },
-        prefill: {
-          contact: phone,
-        },
+        ...(phone ? { prefill: { contact: phone } } : {}),
         theme: {
           color: '#059669',
         },

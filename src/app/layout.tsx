@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { ToastProvider } from '@/components/Toast';
 import AgenticConcierge from '@/components/AgenticConcierge';
 import TelemetryBar from '@/components/TelemetryBar';
+import VisitTracker from '@/components/VisitTracker';
 
 const siteUrl = 'https://www.nearme-india.org';
 const siteTitle =
@@ -49,6 +50,9 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: siteUrl,
+    types: {
+      'application/rss+xml': `${siteUrl}/rss.xml`,
+    },
   },
   robots: {
     index: true,
@@ -128,23 +132,30 @@ const structuredData = [
       {
         '@type': 'SiteNavigationElement',
         position: 2,
-        name: 'Register Business',
+        name: 'Register Business (Free)',
         description: 'Claim your local business profile free and get 2 complimentary customer leads.',
         url: `${siteUrl}/claim`,
       },
       {
         '@type': 'SiteNavigationElement',
         position: 3,
-        name: 'Verified Deals',
-        description: 'Compare pre-audited diagnostic labs, hospital bill audits, and wholesale rates.',
-        url: `${siteUrl}/services/bengaluru/diagnostic-labs`,
+        name: 'Bill-Saving & Business Guides',
+        description: 'Free Indian guides on hospital bill audits, car service quotes, GSTIN checks, and safe UPI escrow.',
+        url: `${siteUrl}/guides`,
       },
       {
         '@type': 'SiteNavigationElement',
         position: 4,
-        name: 'Merchant Login',
-        description: 'Access your NearMe India Merchant Dashboard, lead wallet, and escrow milestones.',
-        url: `${siteUrl}/login`,
+        name: 'Free Shop QR Standee',
+        description: 'Generate a printable verified Counter QR Standee & WhatsApp digital business card free.',
+        url: `${siteUrl}/card`,
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        position: 5,
+        name: 'Live Shops Directory',
+        description: 'Browse verified and newly discovered Indian local shops across 19,300+ pincodes.',
+        url: `${siteUrl}/shops`,
       },
     ],
   },
@@ -224,6 +235,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased bg-slate-950 text-white min-h-screen flex flex-col">
         <ToastProvider>
+          <VisitTracker />
           <TelemetryBar />
           <div className="flex-1">{children}</div>
           <AgenticConcierge />

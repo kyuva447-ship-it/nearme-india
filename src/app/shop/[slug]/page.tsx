@@ -13,6 +13,9 @@ import {
   PhoneCall,
 } from 'lucide-react';
 import { fetchPublicShopBySlug, fetchPublicShops } from '@/lib/shopDirectory';
+import ViralShareBar from '@/components/ViralShareBar';
+import EmbedBadgeWidget from '@/components/EmbedBadgeWidget';
+import InstantRazorpayButton from '@/components/InstantRazorpayButton';
 
 export const revalidate = 300;
 
@@ -229,9 +232,35 @@ export default async function PublicShopPage({ params }: PageProps) {
               >
                 <Store className="w-3.5 h-3.5" /> {shop.isClaimed ? 'Merchant Portal' : 'Claim Shop'}
               </Link>
+              <InstantRazorpayButton
+                label="Boost #1 Pro (₹299)"
+                itemName={`Verified Pro Badge — ${shop.businessName}`}
+                amountInRupees={299}
+                actionType="pro_subscription"
+                metadata={{
+                  shop_slug: shop.slug,
+                  city: shop.city,
+                  ...(shop.source === 'merchant_wallet' ? { merchant_id: shop.refId } : {}),
+                }}
+                variant="gold"
+                className="py-2 px-3 rounded-lg"
+              />
             </div>
           </div>
         </section>
+
+        <ViralShareBar
+          title={`${shop.businessName} (${shop.category}) in ${shop.city} — Verified on NearMe India`}
+          url={`https://www.nearme-india.org/shop/${shop.slug}`}
+          summary={`Check Trust Score (${shop.trustScore}%), audit quotes, or pay safely via 15/85 Razorpay Escrow.`}
+          heading={`Share ${shop.businessName} on WhatsApp`}
+        />
+
+        <EmbedBadgeWidget
+          businessName={shop.businessName}
+          shopUrl={`https://www.nearme-india.org/shop/${shop.slug}`}
+          trustScore={shop.trustScore}
+        />
 
         {/* Nearby Shops Internal Links (Helps Googlebot Crawl All City Pages) */}
         {related.length > 0 && (

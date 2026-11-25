@@ -21,6 +21,9 @@ import {
   MapPin,
   ExternalLink,
   Mail,
+  Globe,
+  Megaphone,
+  Rss,
 } from 'lucide-react';
 import { useToast } from '@/components/Toast';
 
@@ -64,11 +67,30 @@ interface OutreachLeadItem {
   claimed_at: string | null;
 }
 
+interface SelfMarketingStats {
+  lastIndexNowAt: string | null;
+  lastIndexNowOk: boolean;
+  lastIndexNowStatus: number;
+  lastIndexNowCount: number;
+  lastGuideSlug: string | null;
+  totalGuides: number;
+  indexedShopCount: number;
+}
+
+interface TrafficStats {
+  totalVisits: number;
+  todayVisits: number;
+  sources: Record<string, number>;
+  lastVisitAt: string | null;
+}
+
 interface OwnerSnapshot {
   agentsPaused: boolean;
   metrics: OwnerMetrics;
   autopilotLogs: AutopilotLogItem[];
   outreachLeads?: OutreachLeadItem[];
+  selfMarketing?: SelfMarketingStats;
+  trafficStats?: TrafficStats;
 }
 
 export default function OwnerPortal() {
@@ -172,6 +194,59 @@ export default function OwnerPortal() {
       toast('Failed to run autopilot', 'error');
     } finally {
       setBusy(null);
+    }
+  };
+
+  const handlePingIndexNow = async () => {
+    setBusy('indexnow');
+    try {
+      const res = await fetch('/api/owner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, action: 'ping_indexnow_now' }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSnapshot(data);
+        const count = data?.pingResult?.submittedCount || 0;
+        const ok = Boolean(data?.pingResult?.ok);
+        toast(
+          ok
+            ? `Submitted ${count} URLs to Bing, DuckDuckGo, Yahoo & ChatGPT Search via IndexNow!`
+            : `IndexNow returned HTTP ${data?.pingResult?.status || 'error'}`,
+          ok ? 'success' : 'error'
+        );
+      } else {
+        toast(data?.error || 'Could not ping search engines', 'error');
+      }
+    } catch {
+      toast('Network error while pinging IndexNow', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const READY_PROMO_POSTS = [
+    {
+      label: 'For Customers (Hospital & Garage Bill Saving)',
+      text: `Never overpay on hospital, pharmacy, car service, or contractor bills again!\n\nUpload any Indian bill (even 100+ page PDFs) on NearMe India to spot hidden markups in 60 seconds + pay safely via 15/85 Razorpay Escrow.\n\nTry free now: https://www.nearme-india.org`,
+    },
+    {
+      label: 'For Shop Owners (Free Listing + 2 Free Leads + Free QR)',
+      text: `Own a shop, clinic, garage, or local service business in India?\n\n1. List your business FREE in 30 seconds\n2. Get 2 FREE customer leads immediately\n3. Download your FREE Verified Counter QR Standee with GSTIN seal\n\nClaim your free shop page: https://www.nearme-india.org/claim`,
+    },
+    {
+      label: 'Free Counter QR Standee Viral Hook',
+      text: `Local shop owners: stop paying designers for counter QR cards!\n\nGenerate your FREE printable Verified Shop QR Standee & WhatsApp Business Card with live GSTIN Trust Badge in 30 seconds:\nhttps://www.nearme-india.org/card`,
+    },
+  ];
+
+  const handleCopyPromo = async (label: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(`Copied "${label}" — paste on WhatsApp Status, Facebook, or Google Business!`, 'success');
+    } catch {
+      toast('Could not copy automatically', 'error');
     }
   };
 
@@ -401,6 +476,137 @@ export default function OwnerPortal() {
             </p>
           </div>
         </div>
+
+        {/* 24/7 Self-Digital-Marketing & Organic Traffic Engine */}
+        <section className="bg-slate-900 border border-cyan-500/35 rounded-2xl p-5 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div className="space-y-1">
+              <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+                <Globe className="w-5 h-5 text-cyan-400" />
+                24/7 Built-In Self-Digital-Marketing Engine (₹0 Ad Spend)
+              </h2>
+              <p className="text-xs text-slate-300">
+                Your website automatically publishes SEO guides daily, indexes 600+ pan-India shop &amp; city pages, updates RSS/LLMs feeds, and pings Bing, DuckDuckGo, Yahoo &amp; ChatGPT Search every hour via IndexNow.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={handlePingIndexNow}
+                className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs font-black flex items-center gap-2 transition-colors"
+              >
+                {busy === 'indexnow' ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Megaphone className="w-4 h-4" />
+                )}
+                Ping Search Engines Now (IndexNow)
+              </button>
+              <a
+                href="/sitemap.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5"
+              >
+                Sitemap <ExternalLink className="w-3.5 h-3.5 text-cyan-400" />
+              </a>
+              <a
+                href="/rss.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-amber-200 text-xs font-bold flex items-center gap-1.5"
+              >
+                <Rss className="w-3.5 h-3.5 text-amber-400" /> RSS
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="bg-slate-950 border border-emerald-500/30 rounded-xl p-3.5 space-y-1">
+              <p className="text-slate-400 font-semibold">Live Website Visitors</p>
+              <p className="text-xl font-black text-emerald-400">
+                {snapshot?.trafficStats?.todayVisits || 0} Today
+              </p>
+              <p className="text-[11px] text-slate-400">
+                Total: {snapshot?.trafficStats?.totalVisits || 0} ·{' '}
+                {Object.entries(snapshot?.trafficStats?.sources || {})
+                  .sort((a, b) => b[1] - a[1])
+                  .slice(0, 2)
+                  .map(([src, cnt]) => `${src} (${cnt})`)
+                  .join(', ') || 'Tracking active'}
+              </p>
+            </div>
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1">
+              <p className="text-slate-400 font-semibold">Live Public Shop Pages</p>
+              <p className="text-xl font-black text-cyan-300">
+                {snapshot?.selfMarketing?.indexedShopCount || 0} Shops
+              </p>
+              <p className="text-[11px] text-slate-400">Auto-linked in /shops &amp; /sitemap.xml</p>
+            </div>
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1">
+              <p className="text-slate-400 font-semibold">SEO Answer Guides Live</p>
+              <p className="text-xl font-black text-amber-300">
+                {snapshot?.selfMarketing?.totalGuides || 10} Guides
+              </p>
+              <p className="text-[11px] text-slate-400">Auto-publishes 1 fresh local guide/day</p>
+            </div>
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1">
+              <p className="text-slate-400 font-semibold">Last Search Engine Push</p>
+              <p className="text-sm font-black text-white">
+                {snapshot?.selfMarketing?.lastIndexNowAt
+                  ? `${snapshot.selfMarketing.lastIndexNowCount} URLs (${
+                      snapshot.selfMarketing.lastIndexNowOk ? 'OK' : `HTTP ${snapshot.selfMarketing.lastIndexNowStatus}`
+                    })`
+                  : 'Ready — Click Ping Now'}
+              </p>
+              <p className="text-[11px] text-slate-400">
+                {snapshot?.selfMarketing?.lastIndexNowAt
+                  ? new Date(snapshot.selfMarketing.lastIndexNowAt).toLocaleString('en-IN')
+                  : 'Also runs automatically every hour'}
+              </p>
+            </div>
+          </div>
+
+          {/* 1-Tap Ready-Made Posts (No Digital Marketing Knowledge Needed) */}
+          <div className="space-y-2.5">
+            <p className="text-xs font-extrabold text-amber-300 uppercase tracking-wider">
+              1-Tap Free Self-Promotion (Share to WhatsApp Status / Groups / Facebook)
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {READY_PROMO_POSTS.map((post) => (
+                <div
+                  key={post.label}
+                  className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold text-white">{post.label}</p>
+                    <p className="text-[11px] text-slate-400 whitespace-pre-line line-clamp-4">
+                      {post.text}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(post.text)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black text-center flex items-center justify-center gap-1"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPromo(post.label, post.text)}
+                      className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold flex items-center gap-1"
+                    >
+                      <Copy className="w-3.5 h-3.5" /> Copy
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* 1-Tap WhatsApp Outreach Queue */}
         <section className="bg-slate-900 border border-emerald-500/30 rounded-2xl overflow-hidden">

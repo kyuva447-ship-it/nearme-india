@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { validateGstinMod36 } from '@/lib/seeded-marketplace';
 import { useToast } from '@/components/Toast';
+import InstantRazorpayButton from '@/components/InstantRazorpayButton';
 
 function ShopQrCardStudio() {
   const searchParams = useSearchParams();
@@ -477,6 +478,51 @@ function ShopQrCardStudio() {
               <Link href="/shops" className="text-emerald-300 hover:text-emerald-200 font-bold flex items-center gap-1">
                 <QrCode className="w-3.5 h-3.5" /> Browse All Indexed Shops
               </Link>
+            </div>
+
+            {/* Instant 1-Tap Razorpay Boost Card for Shop Owners */}
+            <div className="bg-gradient-to-br from-amber-950/50 via-slate-900 to-emerald-950/40 border border-amber-400/40 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="space-y-1">
+                <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                  Optional Fast-Track · Instant Razorpay UPI
+                </p>
+                <h3 className="text-sm font-black text-white">
+                  Rank {businessName.trim() || 'Your Shop'} #1 in {city.trim() || 'Your City'} Today
+                </h3>
+                <p className="text-xs text-slate-300">
+                  Unlock priority customer calls immediately or activate the Gold Verified Pro Badge with 1-tap UPI checkout.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <InstantRazorpayButton
+                  label="₹49 Priority Lead Boost"
+                  itemName={`Priority Lead Boost — ${businessName.trim() || 'Local Shop'}`}
+                  amountInRupees={49}
+                  actionType="lead_unlock"
+                  phoneOverride={cleanPhone}
+                  metadata={{
+                    shop_name: businessName.trim().slice(0, 60),
+                    city: city.trim().slice(0, 40),
+                    ...(validPhone ? { merchant_id: `m-${cleanPhone}` } : {}),
+                  }}
+                  variant="cyan"
+                  className="w-full py-3"
+                />
+                <InstantRazorpayButton
+                  label="₹299/mo Gold Pro (#1 Rank)"
+                  itemName={`Verified Pro Badge (30d) — ${businessName.trim() || 'Local Shop'}`}
+                  amountInRupees={299}
+                  actionType="pro_subscription"
+                  phoneOverride={cleanPhone}
+                  metadata={{
+                    shop_name: businessName.trim().slice(0, 60),
+                    city: city.trim().slice(0, 40),
+                    ...(validPhone ? { merchant_id: `m-${cleanPhone}` } : {}),
+                  }}
+                  variant="gold"
+                  className="w-full py-3"
+                />
+              </div>
             </div>
           </section>
         </div>

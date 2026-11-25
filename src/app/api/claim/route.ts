@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { validateGstinMod36 } from '@/lib/seeded-marketplace';
+import { buildShopSlug } from '@/lib/shopDirectory';
+import { submitUrlsToIndexNow } from '@/lib/indexNow';
 
 export async function GET(req: Request) {
   try {
@@ -43,7 +45,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const { token, businessName, phone, city, category, gstin } = await req.json();
+    const { token, businessName, phone, city, category, gstin, referrerId } = await req.json();
     const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
 
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
@@ -53,6 +55,11 @@ export async function POST(req: Request) {
     const cleanGstin = gstin ? String(gstin).trim().toUpperCase() : null;
     const mod36Valid = cleanGstin ? validateGstinMod36(cleanGstin).checksumValid : false;
     const merchantId = `m-${cleanPhone}`;
+    const cleanReferrer =
+      typeof referrerId === 'string' && /^m-[6-9]\d{9}$/.test(referrerId.trim()) && referrerId.trim() !== merchantId
+        ? referrerId.trim()
+        : null;
+    let referralCredited = false;
 
     if (
       process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -76,6 +83,34 @@ export async function POST(req: Request) {
           free_leads_remaining: 2,
           trust_score: mod36Valid ? 96 : 88,
         });
+
+        if (cleanReferrer) {
+          const { data: refWallet } = await supabaseAdmin
+            .from('merchant_wallets')
+            .select('merchant_id, business_name, free_leads_remaining')
+            .eq('merchant_id', cleanReferrer)
+            .single();
+
+          if (refWallet) {
+            await supabaseAdmin
+              .from('merchant_wallets')
+              .update({
+                free_leads_remaining: Number(refWallet.free_leads_remaining || 0) + 1,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('merchant_id', cleanReferrer);
+            referralCredited = true;
+
+            await supabaseAdmin.from('autopilot_logs').insert({
+              agent_name: 'Viral Shop Referral Engine',
+              action_type: 'referral_bonus_awarded',
+              target_city: String(city || 'Bengaluru'),
+              summary: `${refWallet.business_name || cleanReferrer} referred ${businessName || merchantId} and automatically earned +1 FREE lead credit.`,
+              status: 'success',
+              revenue_generated_inr: 0,
+            });
+          }
+        }
       }
 
       if (token) {
@@ -93,10 +128,17 @@ export async function POST(req: Request) {
         agent_name: '1-Click Claim Engine',
         action_type: 'profile_claimed',
         target_city: String(city || 'Bengaluru'),
-        summary: `${businessName || merchantId} claimed profile via token and received 2 FREE lead credits.`,
+        summary: `${businessName || merchantId} claimed profile${referralCredited ? ` via referral (${cleanReferrer})` : ''} and received 2 FREE lead credits.`,
         status: 'success',
         revenue_generated_inr: 0,
       });
+
+      const shopSlug = buildShopSlug(
+        String(businessName || 'Verified NearMe Business'),
+        String(city || 'Bengaluru'),
+        merchantId
+      );
+      await submitUrlsToIndexNow([`/shop/${shopSlug}`, '/shops']).catch(() => {});
     }
 
     const res = NextResponse.json({
@@ -104,6 +146,7 @@ export async function POST(req: Request) {
       merchant_id: merchantId,
       phone: cleanPhone,
       free_leads_remaining: 2,
+      referral_credited: referralCredited,
     });
     const { signSessionToken } = await import('@/lib/session');
     res.cookies.set('nearme_session', signSessionToken(cleanPhone), {

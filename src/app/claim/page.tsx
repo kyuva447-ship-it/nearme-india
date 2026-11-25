@@ -15,6 +15,8 @@ import {
   PhoneCall,
   FileCheck2,
   ArrowRight,
+  MessageCircle,
+  Gift,
 } from 'lucide-react';
 import { triggerNearMeCheckout } from '@/lib/razorpayClient';
 import { useToast } from '@/components/Toast';
@@ -33,6 +35,7 @@ function ClaimContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get('token') || '';
+  const refCode = searchParams.get('ref') || '';
   const { toast } = useToast();
 
   const [loadingLead, setLoadingLead] = useState(Boolean(token));
@@ -84,6 +87,7 @@ function ClaimContent() {
           city: city.trim(),
           category: category.trim(),
           gstin: gstin.trim(),
+          referrerId: refCode || undefined,
         }),
       });
       const data = await res.json();
@@ -243,6 +247,25 @@ function ClaimContent() {
             >
               <Crown className="w-4 h-4 text-amber-300" /> Upgrade to Verified Pro Badge (₹299/month)
             </button>
+
+            <div className="bg-slate-950 border border-cyan-500/35 rounded-2xl p-4 space-y-2.5">
+              <p className="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+                <Gift className="w-4 h-4" /> Refer 1 Neighbor Shop = +1 Free Lead Credit
+              </p>
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                Share your personal shop invite link on WhatsApp. Every nearby business that registers free gets 2 free leads and you automatically earn <strong className="text-white">+1 bonus free lead</strong>!
+              </p>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `I just listed ${businessName} free on NearMe India and got 2 free customer leads! Register your shop free in 30 seconds here: https://www.nearme-india.org/claim?ref=${claimedMerchantId}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-black flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" /> Share Invite on WhatsApp (+1 Free Lead)
+              </a>
+            </div>
 
             <Link
               href="/dashboard"

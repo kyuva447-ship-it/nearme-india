@@ -1,15 +1,17 @@
 import { MetadataRoute } from 'next';
-import { fetchPublicShops } from '@/lib/shopDirectory';
+import { fetchSitemapShopEntries } from '@/lib/shopDirectory';
+import { fetchAllSeoGuides } from '@/lib/seoGuides';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.nearme-india.org';
 
-  const coreRoutes = [
+  const coreRoutes: MetadataRoute.Sitemap = [
     '',
     '/search',
     '/shops',
+    '/guides',
     '/card',
     '/claim',
     '/dashboard',
@@ -33,9 +35,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority:
       route === ''
         ? 1.0
-        : ['/search', '/shops', '/card', '/claim', '/dashboard', '/escrow', '/login'].includes(route)
+        : ['/search', '/shops', '/guides', '/card', '/claim', '/escrow', '/pricing'].includes(route)
           ? 0.9
-          : 0.8,
+          : 0.75,
   }));
 
   const citiesAndPincodes = [
@@ -49,6 +51,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'kolkata',
     'jaipur',
     'indore',
+    'ahmedabad',
+    'surat',
+    'lucknow',
+    'kochi',
+    'coimbatore',
+    'visakhapatnam',
+    'nagpur',
+    'chandigarh',
+    'bhopal',
+    'patna',
+    'mysuru',
+    'vijayawada',
+    'tirupati',
+    'noida',
+    'gurugram',
     '560001',
     '517325',
     '110001',
@@ -70,9 +87,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'gold-bullion-making',
     'agri-drip-irrigation',
     'plumbing-electrical',
+    'car-service',
+    'bike-repair',
+    'solar-panel-installation',
+    'pest-control',
   ];
 
-  const programmaticRoutes = citiesAndPincodes.flatMap((city) =>
+  const programmaticRoutes: MetadataRoute.Sitemap = citiesAndPincodes.flatMap((city) =>
     categories.map((category) => ({
       url: `${baseUrl}/services/${city}/${category}`,
       lastModified: new Date(),
@@ -81,15 +102,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  const publicShops = await fetchPublicShops(500);
-  const shopRoutes: MetadataRoute.Sitemap = publicShops.map((shop) => ({
+  const [guides, shopEntries] = await Promise.all([
+    fetchAllSeoGuides(),
+    fetchSitemapShopEntries(1000),
+  ]);
+
+  const guideRoutes: MetadataRoute.Sitemap = guides.map((guide) => ({
+    url: `${baseUrl}/guides/${guide.slug}`,
+    lastModified: new Date(guide.publishedAt),
+    changeFrequency: 'weekly' as const,
+    priority: 0.85,
+  }));
+
+  const shopRoutes: MetadataRoute.Sitemap = shopEntries.map((shop) => ({
     url: `${baseUrl}/shop/${shop.slug}`,
     lastModified: new Date(shop.updatedAt),
     changeFrequency: 'daily' as const,
-    priority: shop.isClaimed ? 0.85 : 0.7,
+    priority: shop.isClaimed ? 0.85 : 0.72,
   }));
 
-  return [...coreRoutes, ...programmaticRoutes, ...shopRoutes];
+  return [...coreRoutes, ...guideRoutes, ...shopRoutes, ...programmaticRoutes];
 }
-
-

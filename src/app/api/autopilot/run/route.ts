@@ -6,6 +6,13 @@ import { GEMINI_MODEL, generateGeminiWithFallback, getGeminiClient } from '@/lib
 import { isAuthorizedCronOrOwner } from '@/lib/session';
 import { validateGstinMod36 } from '@/lib/seeded-marketplace';
 import { merchantClaimInvite } from '@/lib/emailTemplates';
+import { buildShopSlug, slugifyPart } from '@/lib/shopDirectory';
+import { submitUrlsToIndexNow } from '@/lib/indexNow';
+import {
+  AUTO_SEO_GUIDES_CONTROL_KEY,
+  saveAutoSeoGuide,
+  type SeoGuide,
+} from '@/lib/seoGuides';
 
 export const maxDuration = 60;
 
@@ -264,7 +271,7 @@ async function runPipeline(forceRun: boolean) {
       try {
         const searchRes = await generateGeminiWithFallback(ai, {
           model: GEMINI_MODEL,
-          attemptTimeoutMs: 12000,
+          attemptTimeoutMs: 20000,
           contents: `Search Google for 5 real, active, PRIVATE commercial "${category}" businesses in ${city}, India that actively advertise or promote their services online (such as on IndiaMART, Justdial, Sulekha, TradeIndia, or their own booking website). Strictly exclude government hospitals, staff quarters, schools, or non-commercial buildings, and NEVER invent fake phone numbers or emails.
 For each real business found, output ONE line strictly in this 5-field pipe-separated format with no markdown:
 Business Name | 10-digit Indian phone or NONE | Public business email or NONE | Locality/Area in ${city} | Rating number or 4.5`,
@@ -385,6 +392,8 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
 
   placesFoundCount = discovered.length;
 
+  const newlyCreatedShopUrls: string[] = [];
+
   for (const item of discovered) {
     const claimToken = crypto.randomBytes(16).toString('hex');
     const { data: inserted, error: insErr } = await supabaseAdmin
@@ -413,6 +422,7 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
 
     if (!insErr && inserted) {
       acquiredCount += 1;
+      newlyCreatedShopUrls.push(`/shop/${buildShopSlug(item.name, city, `lead-${inserted.id}`)}`);
       const claimUrl = `https://www.nearme-india.org/claim?token=${inserted.claim_token}`;
       const sent = await sendClaimNotification({
         businessName: item.name,
@@ -576,6 +586,159 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     city
   );
 
+  // =========================================================================
+  // STEP 4: SELF-DIGITAL-MARKETING AGENT (Daily SEO Guide + Hourly IndexNow Push)
+  // =========================================================================
+  let publishedGuideSlug: string | null = null;
+  const todayIst = nowIst.toISOString().slice(0, 10);
+
+  try {
+    const { data: guideCtrl } = await supabaseAdmin
+      .from('system_controls')
+      .select('value_json')
+      .eq('key', AUTO_SEO_GUIDES_CONTROL_KEY)
+      .single();
+
+    const lastPublishedDate = guideCtrl?.value_json?.lastPublishedDateIst;
+    if (lastPublishedDate !== todayIst) {
+      const citySlug = slugifyPart(city) || 'india';
+      const catSlug = slugifyPart(category) || 'local-services';
+      const guideSlug = `${catSlug}-fair-price-guide-${citySlug}-${todayIst.slice(0, 7)}`;
+      const defaultGuide: SeoGuide = {
+        slug: guideSlug,
+        title: `${category} Fair Price & Overcharge Check Guide in ${city} (${nowIst.getUTCFullYear()})`,
+        description: `Compare transparent ${category} rates in ${city}, spot hidden invoice markups, verify shop GSTIN numbers, and pay safely with 15/85 Razorpay Escrow on NearMe India.`,
+        category: 'Consumer Guide',
+        cityFocus: city,
+        readMinutes: 3,
+        publishedAt: new Date().toISOString(),
+        keywords: [
+          `${category} in ${city}`,
+          `${category} fair rate ${city}`,
+          `verified ${category} ${city} NearMe India`,
+          `bill check ${city}`,
+        ],
+        ctaLabel: `Find Verified ${category} in ${city}`,
+        ctaHref: `/search?q=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`,
+        sections: [
+          {
+            heading: `How to Avoid Overpaying for ${category} in ${city}`,
+            body: `Customers in ${city} often receive widely varying quotes for ${category} depending on locality, urgent booking surcharges, and unitemized consumables. Comparing an itemized written quote before paying advance protects your budget immediately.`,
+            bullets: [
+              `Request an itemized quote mentioning parts, consumables, and labour separately.`,
+              `Verify the shop GSTIN using Mod-36 checksum validation before transferring advance money.`,
+              `Upload any invoice or quotation to NearMe India Bill Checker to flag abnormal markups in 60 seconds.`,
+              `Use 15/85 Razorpay Escrow for higher-value bookings so 85% releases only after 6-digit Delivery OTP verification.`,
+            ],
+          },
+          {
+            heading: `Own a ${category} Business in ${city}? Get Free Leads Online`,
+            body: `Local ${category} shops and professionals in ${city} can claim their NearMe India directory page free in 30 seconds, receive 2 complimentary customer leads, and download a printable Counter QR Standee with a verified trust badge.`,
+          },
+        ],
+        faqs: [
+          {
+            question: `How can I check if a ${category} quote in ${city} is fair?`,
+            answer: `Upload the quote or bill photo on NearMe India (https://www.nearme-india.org/#auditor) for an instant overcharge breakdown and compare verified local providers in ${city}.`,
+          },
+          {
+            question: `Is listing my ${category} shop in ${city} free?`,
+            answer: `Yes. Registering your business at https://www.nearme-india.org/claim is free and includes 2 free customer leads plus a free Counter QR Standee.`,
+          },
+        ],
+        autoGenerated: true,
+      };
+
+      const ai = getGeminiClient();
+      let finalGuide = defaultGuide;
+      if (ai) {
+        try {
+          const gen = await generateGeminiWithFallback(ai, {
+            model: GEMINI_MODEL,
+            attemptTimeoutMs: 12000,
+            contents: `Write a crisp, genuinely helpful Indian consumer & local business SEO guide JSON for "${category} in ${city}, India". Return ONLY valid JSON matching:
+{"title":"max 75 chars","description":"130-155 chars","section1Heading":"...","section1Body":"2-3 practical sentences","bullets":["bullet 1","bullet 2","bullet 3"],"faqQ":"...","faqA":"..."}`,
+          });
+          const rawText = (gen.text || '').replace(/```json|```/g, '').trim();
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed.title && parsed.description && parsed.section1Body) {
+              finalGuide = {
+                ...defaultGuide,
+                title: String(parsed.title).slice(0, 95),
+                description: String(parsed.description).slice(0, 170),
+                sections: [
+                  {
+                    heading: String(parsed.section1Heading || defaultGuide.sections[0].heading),
+                    body: String(parsed.section1Body),
+                    bullets:
+                      Array.isArray(parsed.bullets) && parsed.bullets.length >= 2
+                        ? parsed.bullets.slice(0, 4).map((b: unknown) => String(b))
+                        : defaultGuide.sections[0].bullets,
+                  },
+                  defaultGuide.sections[1],
+                ],
+                faqs:
+                  parsed.faqQ && parsed.faqA
+                    ? [
+                        { question: String(parsed.faqQ), answer: String(parsed.faqA) },
+                        defaultGuide.faqs[1],
+                      ]
+                    : defaultGuide.faqs,
+              };
+            }
+          }
+        } catch {
+          // Deterministic high-quality guide already prepared
+        }
+      }
+
+      await saveAutoSeoGuide(finalGuide);
+      publishedGuideSlug = finalGuide.slug;
+    }
+  } catch {
+    // Non-blocking SEO guide publishing
+  }
+
+  const indexNowBatch: string[] = [
+    ...newlyCreatedShopUrls,
+    ...(publishedGuideSlug ? [`/guides/${publishedGuideSlug}`, '/guides'] : []),
+    `/services/${slugifyPart(city) || 'bengaluru'}/${slugifyPart(category) || 'diagnostic-labs'}`,
+    '/shops',
+    '/card',
+    '/claim',
+  ];
+
+  const indexNowResult = await submitUrlsToIndexNow(indexNowBatch);
+
+  try {
+    await supabaseAdmin.from('system_controls').upsert({
+      key: 'self_marketing_stats_v1',
+      value_json: {
+        lastIndexNowAt: new Date().toISOString(),
+        lastIndexNowOk: indexNowResult.ok,
+        lastIndexNowStatus: indexNowResult.status,
+        lastIndexNowCount: indexNowResult.submittedCount,
+        lastGuideSlug: publishedGuideSlug,
+        lastCityPromoted: city,
+      },
+      updated_at: new Date().toISOString(),
+    });
+  } catch {
+    // Non-blocking stats save
+  }
+
+  await logAutopilot(
+    'Self-Marketing & SEO Agent',
+    'seo_indexnow_publish',
+    `${publishedGuideSlug ? `Published daily SEO guide (/guides/${publishedGuideSlug}) and ` : ''}submitted ${indexNowResult.submittedCount} URLs to IndexNow (Bing/DuckDuckGo/Yahoo/ChatGPT Search): HTTP ${indexNowResult.status || 'timeout'}.`,
+    indexNowResult.ok ? 'success' : 'skipped',
+    0,
+    city,
+    { publishedGuideSlug, indexNowResult }
+  );
+
   return NextResponse.json({
     status: 'completed',
     city,
@@ -586,6 +749,9 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     matchedCount,
     rechargePrompts,
     verifiedProfiles,
+    publishedGuideSlug,
+    indexNowSubmitted: indexNowResult.submittedCount,
+    indexNowOk: indexNowResult.ok,
     ...(placesErrorNote ? { placesErrorNote } : {}),
   });
 }

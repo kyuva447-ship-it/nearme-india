@@ -12,6 +12,9 @@ import { escrowLedger } from '@/lib/escrowStore';
 import { auditLedger, ordersLedger } from '@/lib/ordersStore';
 import { isAuthorizedOwnerRequest, isOwnerPasswordConfigured } from '@/lib/session';
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { submitUrlsToIndexNow } from '@/lib/indexNow';
+import { fetchAllSeoGuides } from '@/lib/seoGuides';
+import { fetchSitemapShopEntries } from '@/lib/shopDirectory';
 
 async function buildLiveOwnerPayload() {
   const snapshot = getAutonomousTelemetrySnapshot();
@@ -62,39 +65,111 @@ async function buildLiveOwnerPayload() {
     claimed_at: string | null;
   }> = [];
   let agentsPaused = !snapshot.controls.autopilotEnabled;
+  let selfMarketing: {
+    lastIndexNowAt: string | null;
+    lastIndexNowOk: boolean;
+    lastIndexNowStatus: number;
+    lastIndexNowCount: number;
+    lastGuideSlug: string | null;
+    totalGuides: number;
+    indexedShopCount: number;
+  } = {
+    lastIndexNowAt: null,
+    lastIndexNowOk: false,
+    lastIndexNowStatus: 0,
+    lastIndexNowCount: 0,
+    lastGuideSlug: null,
+    totalGuides: 10,
+    indexedShopCount: 15,
+  };
+  let trafficStats: {
+    totalVisits: number;
+    todayVisits: number;
+    sources: Record<string, number>;
+    lastVisitAt: string | null;
+  } = {
+    totalVisits: 0,
+    todayVisits: 0,
+    sources: {},
+    lastVisitAt: null,
+  };
 
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
   ) {
     try {
-      const [{ data: viewMetrics }, { data: logs }, { data: ctrl }, { data: leads }] =
-        await Promise.all([
-          supabaseAdmin.from('owner_metrics').select('*').single(),
-          supabaseAdmin
-            .from('autopilot_logs')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(25),
-          supabaseAdmin
-            .from('system_controls')
-            .select('value_json')
-            .eq('key', 'autopilot_config')
-            .single(),
-          supabaseAdmin
-            .from('outreach_leads')
-            .select(
-              'id, business_name, phone, email, city, category, address, claim_token, status, created_at, contacted_at, claimed_at'
-            )
-            .order('created_at', { ascending: false })
-            .limit(60),
-        ]);
+      const [
+        { data: viewMetrics },
+        { data: logs },
+        { data: ctrl },
+        { data: leads },
+        { data: mktCtrl },
+        { data: trafficCtrl },
+        allGuides,
+        shopEntries,
+      ] = await Promise.all([
+        supabaseAdmin.from('owner_metrics').select('*').single(),
+        supabaseAdmin
+          .from('autopilot_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(25),
+        supabaseAdmin
+          .from('system_controls')
+          .select('value_json')
+          .eq('key', 'autopilot_config')
+          .single(),
+        supabaseAdmin
+          .from('outreach_leads')
+          .select(
+            'id, business_name, phone, email, city, category, address, claim_token, status, created_at, contacted_at, claimed_at'
+          )
+          .order('created_at', { ascending: false })
+          .limit(60),
+        supabaseAdmin
+          .from('system_controls')
+          .select('value_json')
+          .eq('key', 'self_marketing_stats_v1')
+          .single(),
+        supabaseAdmin
+          .from('system_controls')
+          .select('value_json')
+          .eq('key', 'traffic_analytics_v1')
+          .single(),
+        fetchAllSeoGuides(),
+        fetchSitemapShopEntries(500),
+      ]);
 
       if (viewMetrics) metrics = { ...metrics, ...viewMetrics };
       if (logs) autopilotLogs = logs;
       if (leads) outreachLeads = leads;
       if (typeof ctrl?.value_json?.paused === 'boolean') {
         agentsPaused = ctrl.value_json.paused;
+      }
+      selfMarketing = {
+        lastIndexNowAt: mktCtrl?.value_json?.lastIndexNowAt || null,
+        lastIndexNowOk: Boolean(mktCtrl?.value_json?.lastIndexNowOk),
+        lastIndexNowStatus: Number(mktCtrl?.value_json?.lastIndexNowStatus || 0),
+        lastIndexNowCount: Number(mktCtrl?.value_json?.lastIndexNowCount || 0),
+        lastGuideSlug: mktCtrl?.value_json?.lastGuideSlug || null,
+        totalGuides: allGuides.length,
+        indexedShopCount: shopEntries.length,
+      };
+      if (trafficCtrl?.value_json) {
+        const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        trafficStats = {
+          totalVisits: Number(trafficCtrl.value_json.totalVisits || 0),
+          todayVisits:
+            trafficCtrl.value_json.todayDateIst === todayIst
+              ? Number(trafficCtrl.value_json.todayVisits || 0)
+              : 0,
+          sources:
+            trafficCtrl.value_json.sources && typeof trafficCtrl.value_json.sources === 'object'
+              ? trafficCtrl.value_json.sources
+              : {},
+          lastVisitAt: trafficCtrl.value_json.lastVisitAt || null,
+        };
       }
     } catch {
       // Fallback safely when DB view is not migrated yet
@@ -107,6 +182,8 @@ async function buildLiveOwnerPayload() {
     metrics,
     autopilotLogs,
     outreachLeads,
+    selfMarketing,
+    trafficStats,
     totalMerchants: harvestedSuppliers.length,
     activeEscrows: escrowLedger.length,
     totalAuditsRun: auditLedger.length,
@@ -204,6 +281,55 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ...(await buildLiveOwnerPayload()),
         status: 'updated',
+      });
+    }
+
+    if (action === 'ping_indexnow_now') {
+      const [guides, shops] = await Promise.all([
+        fetchAllSeoGuides(),
+        fetchSitemapShopEntries(50),
+      ]);
+      const urls = [
+        '/',
+        '/shops',
+        '/guides',
+        '/card',
+        '/claim',
+        '/pricing',
+        '/escrow',
+        '/search',
+        ...guides.slice(0, 20).map((g) => `/guides/${g.slug}`),
+        ...shops.slice(0, 50).map((s) => `/shop/${s.slug}`),
+      ];
+      const pingResult = await submitUrlsToIndexNow(urls);
+
+      if (
+        process.env.NEXT_PUBLIC_SUPABASE_URL &&
+        !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
+      ) {
+        await supabaseAdmin.from('system_controls').upsert({
+          key: 'self_marketing_stats_v1',
+          value_json: {
+            lastIndexNowAt: new Date().toISOString(),
+            lastIndexNowOk: pingResult.ok,
+            lastIndexNowStatus: pingResult.status,
+            lastIndexNowCount: pingResult.submittedCount,
+          },
+          updated_at: new Date().toISOString(),
+        });
+        await supabaseAdmin.from('autopilot_logs').insert({
+          agent_name: 'Self-Marketing & SEO Agent',
+          action_type: 'manual_indexnow_ping',
+          summary: `Owner triggered instant IndexNow push of ${pingResult.submittedCount} URLs (Bing/DuckDuckGo/Yahoo/ChatGPT Search): HTTP ${pingResult.status}.`,
+          status: pingResult.ok ? 'success' : 'error',
+          revenue_generated_inr: 0,
+        });
+      }
+
+      return NextResponse.json({
+        ...(await buildLiveOwnerPayload()),
+        status: pingResult.ok ? 'ok' : 'error',
+        pingResult,
       });
     }
 

@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   QrCode,
+  BookOpen,
 } from 'lucide-react';
 import PhoneAuthModal from './QuickAuthModal';
 import PWAInstallButton from './PWAInstallButton';
@@ -139,6 +140,13 @@ export default function TelemetryBar() {
           >
             <QrCode className="w-3.5 h-3.5 text-amber-400" />
             Free Shop QR
+          </Link>
+          <Link
+            href="/guides"
+            className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+            Guides
           </Link>
           <Link
             href="/dashboard"
@@ -299,6 +307,13 @@ export default function TelemetryBar() {
         >
           <QrCode className="w-3.5 h-3.5 text-amber-400" />
           Free Shop QR
+        </Link>
+        <Link
+          href="/guides"
+          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 whitespace-nowrap shrink-0 flex items-center gap-1"
+        >
+          <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+          Guides
         </Link>
         <Link
           href="/dashboard"
