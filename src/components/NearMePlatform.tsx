@@ -689,9 +689,9 @@ export default function NearMePlatform({
         <UniversalShareModal
           onClose={() => setShowShareModal(false)}
           shareUrl={shareUrl}
-          shareText={`Audit 1–500+ page hospital & wholesale bills on NearMe India${qrPhone ? ` via 0.1% QR partner ${qrPhone}` : ''}`}
-          title="NearMe India 0.1% QR Army Partner Pass"
-          subtitle="Scan via PhonePe / GPay camera to earn 0.1% lifetime affiliate commission"
+          shareText={`Audit ANY Indian bill (hospital, garage, pharmacy, gold, construction & B2B — 1 to 500+ pages) on NearMe India${qrPhone ? ` via partner ${qrPhone}` : ''}`}
+          title="NearMe India Partner & Shop Referral Pass"
+          subtitle="Scan via PhonePe / GPay camera to verify local shops & audit Indian bills"
         />
       )}
 
@@ -762,7 +762,7 @@ export default function NearMePlatform({
         >
           <Store className="w-4 h-4 text-fuchsia-400 mb-1" />
           <p className="text-xs font-extrabold leading-tight truncate">{uiCopy.tab4}</p>
-          <p className="text-[11px] text-fuchsia-300">₹99/Day Shop AI · Earn 0.1%</p>
+          <p className="text-[11px] text-fuchsia-300">Free Listing + 2 Leads · ₹299 Pro</p>
         </button>
       </div>
 
@@ -1458,7 +1458,7 @@ export default function NearMePlatform({
         </div>
       )}
 
-      {/* TAB 4: ₹99/DAY SHOP AI TWIN, CASH ORDERS & 0.1% QR ARMY */}
+      {/* TAB 4: VERIFIED LOCAL SHOPS, FREE LISTING & GOLD PRO */}
       {activePillar === 'marketplace' && (
         <div className="space-y-4">
           <div className="bg-gray-950/70 border border-gray-800 rounded-2xl p-5 space-y-4 text-left">
@@ -1466,25 +1466,42 @@ export default function NearMePlatform({
               <div>
                 <h3 className="text-lg font-black text-white flex items-center gap-2">
                   <Store className="w-5 h-5 text-emerald-400" />
-                  ₹99/Day Shop AI Twin & Live Cash Orders Marketplace
+                  Verified Local Shops &amp; Live Orders Marketplace
                 </h3>
                 <p className="text-xs text-gray-400">
-                  Autonomous Pan-India B2B & B2C cash orders waiting for verified local partners
+                  List your shop free in 60 seconds (+ 2 free customer leads) or upgrade to Gold Pro (₹299/mo) to rank #1
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  requireAuth(() => {
-                    setAiTwinActive(true);
-                    toast('₹99/Day Shop AI Twin Activated!', 'success');
-                  })
-                }
-                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl flex items-center gap-1.5 shrink-0"
-              >
-                <Zap className="w-4 h-4" />
-                {aiTwinActive ? 'AI Twin Active (₹99/Day)' : 'Activate ₹99/Day Shop AI Twin'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Link
+                  href="/claim"
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl flex items-center gap-1.5"
+                >
+                  <Store className="w-4 h-4" />
+                  List Shop Free (2 Leads)
+                </Link>
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerNearMeCheckout({
+                      itemName: 'NearMe India Verified Gold Pro (Monthly)',
+                      amountInRupees: 299,
+                      actionType: 'pro_subscription',
+                      onSuccess: () => {
+                        setAiTwinActive(true);
+                        toast('Verified Gold Pro (₹299/mo) Activated!', 'success');
+                      },
+                      onFallback: () => {
+                        toast('UPI checkout dismissed — you can also upgrade anytime on /pricing.', 'info');
+                      },
+                    })
+                  }
+                  className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl flex items-center gap-1.5"
+                >
+                  <Zap className="w-4 h-4" />
+                  {aiTwinActive ? 'Gold Pro Active ✓' : 'Boost #1 Pro (₹299/mo)'}
+                </button>
+              </div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               {SEEDED_MERCHANTS.map((m) => (

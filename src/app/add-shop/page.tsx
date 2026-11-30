@@ -40,7 +40,7 @@ export default function AddShopPage() {
       const data = await res.json();
       if (res.ok) {
         setResult(data);
-        toast('Shop verified and registered for ₹99/day AI Twin onboarding!', 'success');
+        toast('Shop GSTIN verified! Ready for verified listing & 15/85 Escrow orders.', 'success');
       } else {
         toast(data.error || 'Verification failed', 'error');
       }
@@ -58,9 +58,9 @@ export default function AddShopPage() {
           <Store className="w-7 h-7 text-emerald-400" />
         </div>
         <div className="text-center">
-          <h1 className="text-2xl font-black">Onboard Your Shop (₹99/Day AI Twin)</h1>
+          <h1 className="text-2xl font-black">Verify GSTIN &amp; List Your Shop Free</h1>
           <p className="text-slate-400 text-xs mt-1">
-            Verify your GSTIN via Mod-36 check right on-site to claim Pan-India 15/85 Escrow orders.
+            Verify your 15-digit GSTIN via Mod-36 check right on-site to unlock Verified Trust Score &amp; 15/85 Escrow orders.
           </p>
         </div>
 

@@ -422,7 +422,8 @@ export async function resolveSupportQuery(params: {
   const nearmeSiteKnowledge = `NearMe India (https://www.nearme-india.org, built in Bengaluru, Karnataka):
 - Find Services (/search): Search verified Plumbers, Electricians, Tailors, Diagnostic Labs, AC Repair, Carpenters, Hospital Audits, OPC-53 Cement/TMT, Pharma & Agri across 19,300+ Indian pincodes (including Bengaluru 560001 & Madanapalle 517325).
 - List Business Free (/claim): Claim shop profile in 30 seconds -> get 2 FREE customer leads immediately. Subsequent lead phone unlocks cost ₹49/lead (or ₹199 / ₹499 wallet packs). Verified Pro plan is ₹299/month for #1 search ranking and badge. Dashboard is at /dashboard.
-- Bill Stripper (/#auditor): Upload 1 to 500+ page hospital ICU bills, pharmacy receipts, or contractor BOQs (PDF/CSV/image). Spots overcharges vs NPPA/CGHS caps in ~60s and drafts IRDAI/TPA rebuttals. Audit unlock: ₹199 (pricing details at /pricing).
+- Bill Auditor (/#auditor): Upload 1 to 500+ page Indian bills (hospital, car/bike garage, pharmacy, gold, construction, retail & B2B PDF/CSV/image). Spots hidden fees & overcharges in ~60s. Audit unlock: ₹49 standard / ₹199 large bill (/pricing).
+- Free Shop QR Standee (/card), Live Shops Directory (/shops), and Free Bill Guides (/guides).
 - Escrow & Track Escrow (/escrow): 15/85 UPI Escrow protection with 6-digit Delivery OTP payout release, MSME 43B(h) support, 5% escrow platform fee, and 48-hour Refund Guarantee.
 - Zero-Lockout Login (/login or Sign In): Enter 10-digit Indian mobile (Name & Email optional). Instant One-Tap Verify fallback code appears on-screen if SMS/WhatsApp is unavailable.
 - Compliance & Policies: /about, /pricing, /terms, /privacy, /refund-policy, /shipping-policy, /contact (email: support@nearme-india.org).`;
@@ -487,16 +488,16 @@ export async function resolveSupportQuery(params: {
       };
     }
     if (
-      /\b(hospital|hospitals|bill|bills|icu|stripper|pdf|upload|scan|audit|audits|irdai|tpa|overcharge|overcharges|medicine|medicines|pharmacy|pharmacies|jan aushadhi)\b/.test(
+      /\b(hospital|hospitals|garage|garages|car|bike|gold|jewellery|construction|cement|bill|bills|icu|stripper|pdf|upload|scan|audit|audits|irdai|tpa|overcharge|overcharges|medicine|medicines|pharmacy|pharmacies|jan aushadhi)\b/.test(
         textLower
       )
     ) {
       return {
         answer:
-          'Open the "Bill Stripper" section on the homepage (/#auditor) and drop any 1 to 500+ page hospital bill, pharmacy receipt, or contractor BOQ (PDF, CSV, or photo)—or try a 1-click preset. We benchmark every line against NPPA & CGHS wholesale rates in ~60 seconds and generate downloadable IRDAI/TPA claim letters.',
+          'Open the "Check Any Bill" Auditor on the homepage (/#auditor) and drop any 1 to 500+ page Indian bill — hospital, car/bike garage, pharmacy, gold, construction, or B2B invoice (PDF, CSV, or photo) — or try a 1-click sample. We flag hidden charges and fair rates in ~60 seconds.',
         links: [
-          { label: 'Open Bill Stripper', href: '/#auditor' },
-          { label: 'Find Diagnostic Labs', href: '/search?q=Diagnostic+Lab' },
+          { label: 'Open Bill Auditor', href: '/#auditor' },
+          { label: 'Free Bill-Saving Guides', href: '/guides' },
         ],
       };
     }

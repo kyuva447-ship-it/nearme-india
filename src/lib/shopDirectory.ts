@@ -54,6 +54,14 @@ function isCleanPublicShopName(name: string): boolean {
   return true;
 }
 
+function isTestOrPlaceholderShop(refId: string, name: string): boolean {
+  const idClean = refId.trim().toLowerCase();
+  const nameClean = name.trim().toLowerCase();
+  if (/^(test[-_]|dummy[-_]|sample[-_]|demo[-_])/.test(idClean)) return true;
+  if (/^(verified nearme partner|test\s|dummy\s|sample\s|demo\s)/.test(nameClean)) return true;
+  return false;
+}
+
 export async function fetchPublicShops(limit = 120): Promise<PublicShopProfile[]> {
   const shops: PublicShopProfile[] = [];
   const seenNames = new Set<string>();
@@ -80,14 +88,17 @@ export async function fetchPublicShops(limit = 120): Promise<PublicShopProfile[]
 
       for (const w of wallets || []) {
         const name = String(w.business_name || '').trim();
-        if (!isCleanPublicShopName(name)) continue;
+        const merchantId = String(w.merchant_id || '').trim();
+        if (!merchantId || !isCleanPublicShopName(name) || isTestOrPlaceholderShop(merchantId, name)) {
+          continue;
+        }
         const city = String(w.city || 'India').trim();
         const dedupKey = `${name.toLowerCase()}|${city.toLowerCase()}`;
         seenNames.add(dedupKey);
         const gstValid = w.gstin ? validateGstinMod36(String(w.gstin)).checksumValid : false;
         shops.push({
-          slug: buildShopSlug(name, city, String(w.merchant_id)),
-          refId: String(w.merchant_id),
+          slug: buildShopSlug(name, city, merchantId),
+          refId: merchantId,
           source: 'merchant_wallet',
           businessName: name,
           city,
@@ -107,12 +118,13 @@ export async function fetchPublicShops(limit = 120): Promise<PublicShopProfile[]
 
       for (const l of leads || []) {
         const name = String(l.business_name || '').trim();
-        if (!l.id || !isCleanPublicShopName(name)) continue;
+        const leadRef = l.id ? `lead-${l.id}` : '';
+        if (!l.id || !isCleanPublicShopName(name) || isTestOrPlaceholderShop(leadRef, name)) continue;
         const city = String(l.city || 'India').trim();
         const dedupKey = `${name.toLowerCase()}|${city.toLowerCase()}`;
         if (seenNames.has(dedupKey)) continue;
         seenNames.add(dedupKey);
-        const refId = `lead-${l.id}`;
+        const refId = leadRef;
         const claimed = l.status === 'claimed' || Boolean(l.claimed_merchant_id);
         shops.push({
           slug: buildShopSlug(name, city, refId),
@@ -189,12 +201,15 @@ export async function fetchSitemapShopEntries(
 
       for (const w of wallets || []) {
         const name = String(w.business_name || '').trim();
-        if (!isCleanPublicShopName(name)) continue;
+        const merchantId = String(w.merchant_id || '').trim();
+        if (!merchantId || !isCleanPublicShopName(name) || isTestOrPlaceholderShop(merchantId, name)) {
+          continue;
+        }
         const city = String(w.city || 'India').trim();
         const key = `${name.toLowerCase()}|${city.toLowerCase()}`;
         seenNames.add(key);
         entries.push({
-          slug: buildShopSlug(name, city, String(w.merchant_id)),
+          slug: buildShopSlug(name, city, merchantId),
           updatedAt: String(w.updated_at || w.created_at || new Date().toISOString()),
           isClaimed: true,
         });
@@ -202,13 +217,14 @@ export async function fetchSitemapShopEntries(
 
       for (const l of leads || []) {
         const name = String(l.business_name || '').trim();
-        if (!l.id || !isCleanPublicShopName(name)) continue;
+        const leadRef = l.id ? `lead-${l.id}` : '';
+        if (!l.id || !isCleanPublicShopName(name) || isTestOrPlaceholderShop(leadRef, name)) continue;
         const city = String(l.city || 'India').trim();
         const key = `${name.toLowerCase()}|${city.toLowerCase()}`;
         if (seenNames.has(key)) continue;
         seenNames.add(key);
         entries.push({
-          slug: buildShopSlug(name, city, `lead-${l.id}`),
+          slug: buildShopSlug(name, city, leadRef),
           updatedAt: String(l.created_at || new Date().toISOString()),
           isClaimed: l.status === 'claimed' || Boolean(l.claimed_merchant_id),
         });

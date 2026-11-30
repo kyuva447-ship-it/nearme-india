@@ -8,9 +8,9 @@ import VisitTracker from '@/components/VisitTracker';
 
 const siteUrl = 'https://www.nearme-india.org';
 const siteTitle =
-  'NearMe India — Local Services, Verified Pros & Bill Audits';
+  'NearMe India — Audit Any Indian Bill, Verified Local Shops & 15/85 UPI Escrow';
 const siteDescription =
-  'Find trusted Plumbers, Electricians, Tailors & Diagnostic Labs across India, audit hospital bills in 60s, and protect payments via 15/85 UPI Escrow.';
+  'Audit ANY Indian bill (hospital, garage, pharmacy, gold, construction & B2B — 1 to 500+ pages) in seconds, find verified local shops across India, protect payments via 15/85 UPI Escrow, or list your shop free + 2 customer leads.';
 
 export const viewport: Viewport = {
   themeColor: '#059669',
@@ -28,14 +28,14 @@ export const metadata: Metadata = {
   keywords: [
     'NearMe India',
     'nearme-india.org',
-    'local services near me India',
-    'plumber near me',
-    'electrician near me',
-    'tailor near me',
-    'diagnostic labs India',
+    'audit Indian bills online',
     'hospital bill audit India',
-    'Madanapalle local services',
-    'Bengaluru verified pros',
+    'car garage bill check India',
+    'gold jewellery bill verification',
+    'local services near me India',
+    'verified local shops India',
+    'free shop listing India',
+    'diagnostic labs India',
     '15/85 UPI escrow',
   ],
   manifest: '/manifest.json',
@@ -115,7 +115,7 @@ const structuredData = [
       '@type': 'Country',
       name: 'India',
     },
-    sameAs: [siteUrl],
+    sameAs: [siteUrl, 'https://www.instagram.com/nearme_india/'],
   },
   {
     '@context': 'https://schema.org',
@@ -126,7 +126,7 @@ const structuredData = [
         '@type': 'SiteNavigationElement',
         position: 1,
         name: 'Search Services',
-        description: 'Find verified plumbers, electricians, tailors, diagnostic labs, and wholesale hubs.',
+        description: 'Find verified plumbers, electricians, garages, diagnostic labs, and local shops.',
         url: `${siteUrl}/search`,
       },
       {
@@ -176,9 +176,9 @@ const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: 'Unlimited-Page Hospital & Wholesale Bill Auditor',
+    name: 'Unlimited-Page Indian Bill Auditor (1 to 500+ Pages)',
     description:
-      'Audits 1 to 500+ page hospital ICU discharge bills and contractor BOQs against NPPA, CGHS, and regional wholesale ceilings.',
+      'Audits 1 to 500+ page Indian hospital, garage, pharmacy, gold, construction, retail, and B2B bills for hidden fees, duplicate charges, and fair local rates.',
     brand: {
       '@type': 'Brand',
       name: 'NearMe India',
@@ -197,10 +197,10 @@ const structuredData = [
     mainEntity: [
       {
         '@type': 'Question',
-        name: 'How many pages can the NearMe India Bill Stripper audit?',
+        name: 'How many pages can the NearMe India Bill Auditor check?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'The client-side File.slice() streaming indexer supports 1 to 500+ page PDFs, Excel/CSV ledgers, and multi-photo bills without payload crashes.',
+          text: 'The client-side File.slice() streaming indexer supports 1 to 500+ page PDFs, Excel/CSV ledgers, and multi-photo bills across hospitals, car/bike garages, pharmacies, gold, construction, and B2B invoices without payload crashes.',
         },
       },
       {

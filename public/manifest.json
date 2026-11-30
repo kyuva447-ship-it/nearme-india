@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "NearMe India — AI Bill Stripper & Wholesale Escrow",
+  "name": "NearMe India — Bill Auditor & Verified Local Shops",
   "short_name": "NearMe India",
-  "description": "Audit 1 to 500+ page hospital ICU bills, wholesale BOQs, and pharmacy invoices in seconds. Lock 15/85 UPI escrow deals and verify GST Mod-36 trust across India.",
+  "description": "Audit ANY Indian bill (hospital, garage, pharmacy, gold, construction & B2B — 1 to 500+ pages) in seconds, find verified local shops, pay safely via 15/85 UPI Escrow, or list your shop free + 2 customer leads.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

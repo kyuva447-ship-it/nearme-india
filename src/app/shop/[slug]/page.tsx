@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ArrowRight,
   PhoneCall,
+  MessageCircle,
 } from 'lucide-react';
 import { fetchPublicShopBySlug, fetchPublicShops } from '@/lib/shopDirectory';
 import ViralShareBar from '@/components/ViralShareBar';
@@ -67,29 +68,48 @@ export default async function PublicShopPage({ params }: PageProps) {
     shop.city
   )}&category=${encodeURIComponent(shop.category)}&shopSlug=${encodeURIComponent(shop.slug)}`;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: shop.businessName,
-    url: `https://www.nearme-india.org/shop/${shop.slug}`,
-    description: `${shop.businessName} — ${shop.category} serving ${shop.city}, India. Verified on NearMe India with Razorpay 15/85 Escrow protection.`,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: shop.address || shop.city,
-      addressLocality: shop.city,
-      addressCountry: 'IN',
+  const cleanPhone10 = shop.phone ? shop.phone.replace(/\D/g, '').slice(-10) : '';
+  const shopWhatsappHref =
+    cleanPhone10.length === 10
+      ? `https://wa.me/91${cleanPhone10}?text=${encodeURIComponent(
+          `Hi ${shop.businessName}, I found your business on NearMe India (https://www.nearme-india.org/shop/${shop.slug}). I'd like a quote/booking.`
+        )}`
+      : null;
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LocalBusiness',
+      name: shop.businessName,
+      url: `https://www.nearme-india.org/shop/${shop.slug}`,
+      description: `${shop.businessName} — ${shop.category} serving ${shop.city}, India. Verified on NearMe India with Razorpay 15/85 Escrow protection.`,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: shop.address || shop.city,
+        addressLocality: shop.city,
+        addressCountry: 'IN',
+      },
+      ...(shop.rating
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: shop.rating,
+              bestRating: 5,
+              ratingCount: 12,
+            },
+          }
+        : {}),
     },
-    ...(shop.rating
-      ? {
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: shop.rating,
-            bestRating: 5,
-            ratingCount: 12,
-          },
-        }
-      : {}),
-  };
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.nearme-india.org' },
+        { '@type': 'ListItem', position: 2, name: 'Shops Directory', item: 'https://www.nearme-india.org/shops' },
+        { '@type': 'ListItem', position: 3, name: shop.businessName, item: `https://www.nearme-india.org/shop/${shop.slug}` },
+      ],
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-950 text-white py-10 px-4 sm:px-6 lg:px-8">
@@ -219,7 +239,17 @@ export default async function PublicShopPage({ params }: PageProps) {
                 Need verified quotes in <strong className="text-white">{shop.city}</strong>? Compare local {shop.category} pros on NearMe India.
               </span>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {shopWhatsappHref && (
+                <a
+                  href={shopWhatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold flex items-center gap-1 transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Shop
+                </a>
+              )}
               <Link
                 href={`/search?q=${encodeURIComponent(shop.category)}&city=${encodeURIComponent(shop.city)}`}
                 className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center gap-1"
@@ -227,7 +257,7 @@ export default async function PublicShopPage({ params }: PageProps) {
                 <PhoneCall className="w-3.5 h-3.5 text-cyan-400" /> Compare Pros
               </Link>
               <Link
-                href={claimHref}
+                href={shop.isClaimed ? '/dashboard' : claimHref}
                 className="px-3 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold flex items-center gap-1"
               >
                 <Store className="w-3.5 h-3.5" /> {shop.isClaimed ? 'Merchant Portal' : 'Claim Shop'}

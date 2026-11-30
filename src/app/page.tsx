@@ -130,15 +130,15 @@ const FAQ_STRUCTURED_DATA = {
       name: 'What is NearMe India and how does the platform work?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'NearMe India (https://www.nearme-india.org) connects customers across 19,300+ Indian pincodes with GST/KYC-verified local professionals, wholesale suppliers, an unlimited-page hospital and contractor Bill Stripper, and 15/85 UPI Escrow protection.',
+        text: 'NearMe India (https://www.nearme-india.org) connects customers across 19,300+ Indian pincodes with verified local shops, an unlimited-page Indian Bill Auditor (hospital, garage, pharmacy, gold, construction & B2B bills), and 15/85 UPI Escrow protection.',
       },
     },
     {
       '@type': 'Question',
-      name: 'How many pages can the NearMe India Bill Stripper audit?',
+      name: 'How many pages can the NearMe India Bill Auditor check?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'The client-side File.slice() streaming indexer supports 1 to 500+ page PDFs, Excel/CSV ledgers, and multi-photo bills without payload crashes, spotting overcharges against NPPA and CGHS rates in roughly 60 seconds.',
+        text: 'The client-side File.slice() streaming indexer supports 1 to 500+ page PDFs, Excel/CSV ledgers, and multi-photo bills across hospitals, car/bike garages, pharmacies, gold, construction, and B2B invoices — spotting overcharges in roughly 60 seconds.',
       },
     },
     {
@@ -374,7 +374,7 @@ export default function Home() {
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Audit Any Bill (1–500+ Pages):</strong> Upload hospital or contractor bills to spot extra charges against NPPA/CGHS &amp; mandi rates in ~60 seconds.
+                    <strong className="text-white">Audit Any Indian Bill (1–500+ Pages):</strong> Upload hospital, car/bike garage, pharmacy, gold, construction, or B2B bills to spot hidden fees, duplicate charges &amp; fair rates in ~60 seconds.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -604,10 +604,10 @@ export default function Home() {
               {copy.cashOrdersTitle}
             </h2>
             <Link
-              href="/add-shop"
+              href="/claim"
               className="text-xs font-semibold text-amber-300 hover:text-amber-200"
             >
-              Onboard Your Shop (₹99/day AI Twin) →
+              List Your Shop Free + 2 Free Leads →
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -714,9 +714,9 @@ export default function Home() {
         </section>
         {/* Built-in Viral Share Strip */}
         <ViralShareBar
-          title="NearMe India — Free Hospital & Workshop Bill Checker, Verified Local Shops & 15/85 Razorpay Escrow"
+          title="NearMe India — Audit Any Indian Bill (1–500+ Pages), Verified Local Shops & Safe 15/85 UPI Escrow"
           url="https://www.nearme-india.org"
-          summary="Audit any Indian bill in 60s, find verified shops, or list your business free with 2 customer leads."
+          summary="Audit hospital, garage, pharmacy, gold, construction & B2B bills in 60s, find verified shops, or list your business free with 2 customer leads."
           heading="Help friends save money on bills & help local shops grow — Share NearMe India"
         />
       </main>
@@ -731,6 +731,14 @@ export default function Home() {
             <Link href="/shops" className="text-cyan-300 hover:text-cyan-200 font-semibold">Live Shops Directory</Link>
             <Link href="/guides" className="text-emerald-300 hover:text-emerald-200 font-semibold">Bill &amp; Business Guides</Link>
             <Link href="/card" className="text-amber-300 hover:text-amber-200 font-semibold">Free Shop QR Card</Link>
+            <a
+              href="https://www.instagram.com/nearme_india/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-fuchsia-300 hover:text-fuchsia-200 font-semibold"
+            >
+              Instagram (@nearme_india)
+            </a>
             <Link href="/about" className="hover:text-white">About</Link>
             <Link href="/pricing" className="hover:text-white">Pricing</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>

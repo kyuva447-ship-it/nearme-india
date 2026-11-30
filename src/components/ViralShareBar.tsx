@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Share2, MessageCircle, Copy, Check } from 'lucide-react';
+import { Share2, MessageCircle, Copy, Check, Camera } from 'lucide-react';
 
 interface ViralShareBarProps {
   title: string;
@@ -63,6 +63,15 @@ export default function ViralShareBar({
         >
           <MessageCircle className="w-3.5 h-3.5" />
           WhatsApp
+        </a>
+        <a
+          href="https://www.instagram.com/nearme_india/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:from-fuchsia-500 hover:to-amber-400 text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors"
+        >
+          <Camera className="w-3.5 h-3.5" />
+          @nearme_india
         </a>
         <a
           href={twitterHref}

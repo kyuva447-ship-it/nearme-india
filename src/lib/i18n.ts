@@ -33,21 +33,21 @@ export interface LocalizedCopy {
 
 export const COPY_BY_LANG: Record<SupportedLang, LocalizedCopy> = {
   EN: {
-    heroTitle: 'Strip Overcharges. Lock Wholesale Prices Across India.',
+    heroTitle: 'Audit Any Indian Bill. Book Verified Local Shops Safely.',
     heroSubtitle:
-      'Upload any hospital bill, medicine receipt, or supplier quote (1 to 500+ pages). We find hidden extra charges in 60 seconds, show fair wholesale prices, and protect your money until delivery.',
-    searchPlaceholder: 'Search city or pincode, hospital bill check, cement, or medicines...',
+      'Upload any hospital, car/bike garage, pharmacy, gold, construction, or B2B bill (1 to 500+ pages). Spot hidden overcharges in 60 seconds, protect bookings with 15/85 UPI Escrow, or list your shop free + 2 customer leads.',
+    searchPlaceholder: 'Search city, pincode, bill check, garage, lab, or verified local shops...',
     searchCta: 'Search',
     step1Title: '1. Upload Bill or Photo',
     step1Desc: 'Drop any PDF (1–500+ pages), Excel sheet, or bill photo — or try a 1-click sample.',
     step2Title: '2. Spot Extra Charges',
-    step2Desc: 'See line-by-line overcharges, fair wholesale prices, and insurance claim letters.',
+    step2Desc: 'See line-by-line overcharges, fair local rates, and clear dispute breakdowns.',
     step3Title: '3. Pay Safely After OTP',
-    step3Desc: 'Your money stays protected in escrow until delivery OTP — with a 48h refund guarantee.',
+    step3Desc: 'Your money stays protected in 15/85 escrow until delivery OTP — with a 48h refund guarantee.',
     tab1: 'Check Any Bill (500+p)',
     tab2: 'Safe Escrow Pay (48h)',
     tab3: 'Check Shop GST (Trust)',
-    tab4: 'Shops & Deals (₹99/Day)',
+    tab4: 'Shops & Free Leads',
     loopsTitle: 'Real Savings Examples Across India',
     syndicatesTitle: 'Group-Buy Pools Near You (Save Together)',
     cashOrdersTitle: 'Live Wholesale Orders Waiting for Local Shops',
