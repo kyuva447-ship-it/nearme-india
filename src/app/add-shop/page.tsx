@@ -7,42 +7,51 @@ import { useToast } from '@/components/Toast';
 
 export default function AddShopPage() {
   const [businessName, setBusinessName] = useState('');
+  const [phone, setPhone] = useState('');
   const [city, setCity] = useState('Bengaluru');
-  const [pincode, setPincode] = useState('560001');
+  const [category, setCategory] = useState('Local Services');
   const [gstin, setGstin] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{
     businessName: string;
-    gstin: string;
-    trustScore: number;
-    mod36ChecksumValid: boolean;
+    phone: string;
+    gstin: string | null;
+    merchantId: string;
   } | null>(null);
   const { toast } = useToast();
 
   const handleOnboard = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!businessName.trim() || !gstin.trim()) {
-      toast('Enter business name and 15-digit GSTIN', 'error');
+    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
+    if (!businessName.trim() || !/^[6-9]\d{9}$/.test(cleanPhone)) {
+      toast('Enter your Shop Name and valid 10-digit Indian mobile number', 'error');
       return;
     }
     setLoading(true);
     try {
-      const res = await fetch('/api/verify', {
+      const res = await fetch('/api/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           businessName: businessName.trim(),
-          city: city.trim(),
-          pincode: pincode.trim(),
+          phone: cleanPhone,
+          city: city.trim() || 'Bengaluru',
+          category: category.trim() || 'Local Services',
           gstin: gstin.trim().toUpperCase(),
         }),
       });
       const data = await res.json();
-      if (res.ok) {
-        setResult(data);
-        toast('Shop GSTIN verified! Ready for verified listing & 15/85 Escrow orders.', 'success');
+      if (res.ok && data.merchant_id) {
+        localStorage.setItem('nearme_user_phone', data.phone);
+        setResult({
+          businessName: businessName.trim(),
+          phone: cleanPhone,
+          gstin: gstin.trim() ? gstin.trim().toUpperCase() : null,
+          merchantId: data.merchant_id,
+        });
+        toast('Shop listed free! 2 Free Customer Leads unlocked.', 'success');
       } else {
-        toast(data.error || 'Verification failed', 'error');
+        toast(data.error || 'Could not list shop right now', 'error');
       }
     } catch {
       toast('Connection failed. Please retry.', 'error');
@@ -57,10 +66,13 @@ export default function AddShopPage() {
         <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto">
           <Store className="w-7 h-7 text-emerald-400" />
         </div>
-        <div className="text-center">
-          <h1 className="text-2xl font-black">Verify GSTIN &amp; List Your Shop Free</h1>
-          <p className="text-slate-400 text-xs mt-1">
-            Verify your 15-digit GSTIN via Mod-36 check right on-site to unlock Verified Trust Score &amp; 15/85 Escrow orders.
+        <div className="text-center space-y-1.5">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            No GST Required • 2 Free Leads
+          </span>
+          <h1 className="text-2xl font-black">List Your Shop Free in 30 Seconds</h1>
+          <p className="text-slate-400 text-xs">
+            No GST number needed. Small shops, garages, plumbers, home businesses &amp; wholesalers can join free with just a mobile number.
           </p>
         </div>
 
@@ -70,10 +82,18 @@ export default function AddShopPage() {
               type="text"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
-              placeholder="Business / Pharmacy / Supplier Name"
+              placeholder="Shop / Business / Service Name"
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500"
             />
             <div className="grid grid-cols-2 gap-3">
+              <input
+                type="tel"
+                maxLength={10}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                placeholder="10-Digit Mobile"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white font-mono outline-none focus:border-emerald-500"
+              />
               <input
                 type="text"
                 value={city}
@@ -81,43 +101,55 @@ export default function AddShopPage() {
                 placeholder="City (e.g. Bengaluru)"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500"
               />
-              <input
-                type="text"
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="Pincode"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white font-mono outline-none focus:border-emerald-500"
-              />
             </div>
             <input
               type="text"
-              value={gstin}
-              onChange={(e) => setGstin(e.target.value.toUpperCase())}
-              placeholder="15-Character GSTIN (e.g. 29AABCS1429B1ZQ)"
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white font-mono uppercase outline-none focus:border-emerald-500"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="Category (e.g. Kirana, Mechanic, Plumber, Salon)"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500"
             />
+            <div>
+              <input
+                type="text"
+                maxLength={15}
+                value={gstin}
+                onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                placeholder="GSTIN — Optional (No GST? Leave blank!)"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white font-mono uppercase outline-none focus:border-emerald-500"
+              />
+              <p className="text-[11px] text-emerald-300/90 mt-1 px-1">
+                No GST? Leave empty — 100% free with mobile verification. Adding GST is optional.
+              </p>
+            </div>
             <button
               type="submit"
               disabled={loading}
               className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-extrabold rounded-xl transition-colors flex items-center justify-center gap-2 text-sm"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-              Verify GSTIN &amp; Activate On-Site
+              List Shop Free &amp; Get 2 Free Leads
             </button>
           </form>
         ) : (
           <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-5 space-y-3 text-center">
             <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-            <p className="font-bold text-white">{result.businessName}</p>
+            <p className="font-bold text-white">{result.businessName} is Live!</p>
             <p className="text-xs font-mono text-emerald-300">
-              {result.gstin} · Trust Score {result.trustScore}/100 · Mod-36{' '}
-              {result.mod36ChecksumValid ? 'PASSED' : 'FORMAT CHECKED'}
+              Mobile Verified (+91 {result.phone}) · 2 Free Leads Credited
+              {result.gstin ? ` · GSTIN ${result.gstin}` : ' · No GST Needed'}
             </p>
             <Link
               href="/dashboard"
               className="block w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl"
             >
-              Open Merchant Autopilot Dashboard
+              Open Merchant Dashboard
+            </Link>
+            <Link
+              href="/card"
+              className="block w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-emerald-200 text-xs font-bold rounded-xl"
+            >
+              Download Free Counter QR Standee
             </Link>
           </div>
         )}
@@ -131,3 +163,4 @@ export default function AddShopPage() {
     </div>
   );
 }
+

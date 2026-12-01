@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Settings, ShieldCheck, QrCode, Upload, Loader2, IndianRupee, Wallet } from 'lucide-react';
-import { supabase } from '@/lib/supabase/client';
 import { useToast } from '@/components/Toast';
 import QuickAuthModal from '@/components/QuickAuthModal';
 import LeadUnlockPanel from '@/components/LeadUnlockPanel';
@@ -23,16 +22,17 @@ export default function MerchantDashboard() {
 
   const { toast } = useToast();
 
-  const checkKycStatus = async (userPhone: string) => {
+  const checkKycStatus = async () => {
     try {
-      const { data } = await supabase
-        .from('merchant_autopilot_nodes')
-        .select('kyc_verified')
-        .eq('phone', userPhone)
-        .single();
-      if (data?.kyc_verified) setKycStatus('VERIFIED');
+      const res = await fetch('/api/merchant/node');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.kycVerified) setKycStatus('VERIFIED');
+        if (typeof data.pincode === 'string') setPincode(data.pincode);
+        if (typeof data.floorMargin === 'number') setFloorMargin(data.floorMargin);
+      }
     } catch {
-      // Optional Supabase check
+      // Optional server check
     }
   };
 
@@ -41,25 +41,24 @@ export default function MerchantDashboard() {
     setPhone(saved);
     setReady(true);
     if (saved) {
-      checkKycStatus(saved);
+      checkKycStatus();
     }
   }, []);
 
   const handleSaveConfig = async () => {
     setLoading(true);
     try {
-      const { error } = await supabase.from('merchant_autopilot_nodes').upsert({
-        phone,
-        pincode,
-        floor_margin_pct: floorMargin,
-        auto_bid_active: true,
+      const res = await fetch('/api/merchant/node', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pincode, floorMargin }),
       });
-      if (error) {
-        localStorage.setItem('nearme_merchant_config', JSON.stringify({ pincode, floorMargin }));
-        toast('Saved locally (configure Supabase RLS/session for cloud sync)', 'info');
-      } else {
-        localStorage.setItem('nearme_merchant_config', JSON.stringify({ pincode, floorMargin }));
+      localStorage.setItem('nearme_merchant_config', JSON.stringify({ pincode, floorMargin }));
+      if (res.ok) {
         toast('AI Node Configuration Saved!', 'success');
+      } else {
+        const err = await res.json().catch(() => ({}));
+        toast(err.error || 'Saved locally (sign in via OTP for cloud sync)', 'info');
       }
     } catch {
       localStorage.setItem('nearme_merchant_config', JSON.stringify({ pincode, floorMargin }));
@@ -75,12 +74,11 @@ export default function MerchantDashboard() {
     setLoading(true);
     try {
       let verified = false;
-      const { data } = await supabase
-        .from('autonomous_treasury_ledger')
-        .select('*')
-        .eq('razorpay_order_id', cleanId)
-        .single();
-      if (data && data.status === 'PAID') verified = true;
+      const nodeRes = await fetch(`/api/merchant/node?orderId=${encodeURIComponent(cleanId)}`);
+      if (nodeRes.ok) {
+        const nodeJson = await nodeRes.json();
+        if (nodeJson.verified) verified = true;
+      }
 
       if (!verified) {
         const escRes = await fetch('/api/escrow');
@@ -172,7 +170,7 @@ export default function MerchantDashboard() {
               const saved = localStorage.getItem('nearme_user_phone') || '';
               setPhone(saved);
               setShowAuth(false);
-              if (saved) checkKycStatus(saved);
+              if (saved) checkKycStatus();
             }}
           />
         )}

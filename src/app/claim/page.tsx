@@ -148,10 +148,10 @@ function ClaimContent() {
           <>
             <div>
               <h1 className="text-2xl font-black">
-                {inviteInfo ? `Claim ${inviteInfo.business_name}` : 'Claim Your Business Profile'}
+                {inviteInfo ? `Claim ${inviteInfo.business_name}` : 'List Your Shop Free (No GST Needed)'}
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Activate in 30 seconds. Get 2 free unlocked customer phone numbers immediately with zero manual approval.
+                No GST number required! Register with just your Shop Name &amp; Mobile Number in 30 seconds and unlock 2 free customer leads immediately.
               </p>
             </div>
 
@@ -187,13 +187,18 @@ function ClaimContent() {
                 placeholder="Service Category (e.g. Diagnostic Labs)"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500"
               />
-              <input
-                type="text"
-                value={gstin}
-                onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                placeholder="Optional 15-Char GSTIN (Instant Trust Boost)"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono uppercase text-white outline-none focus:border-emerald-500"
-              />
+              <div>
+                <input
+                  type="text"
+                  value={gstin}
+                  onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                  placeholder="GSTIN — Optional (No GST? Leave blank!)"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm font-mono uppercase text-white outline-none focus:border-emerald-500"
+                />
+                <p className="text-[11px] text-emerald-300/90 mt-1 px-1">
+                  Don&apos;t have GST? No problem — leave this empty. Small shops, home businesses &amp; technicians can join 100% free with mobile number only.
+                </p>
+              </div>
               <button
                 type="submit"
                 disabled={submitting}
@@ -326,9 +331,9 @@ function ClaimContent() {
               <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex items-start gap-3">
                 <FileCheck2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-white">4. GSTIN Mod-36 Verification Boosts Trust to 96%</p>
+                  <p className="font-bold text-white">4. No GST Required (Optional GST Badge)</p>
                   <p className="text-slate-300 mt-0.5 leading-relaxed">
-                    Adding your optional 15-character GSTIN verifies your shop automatically and signals high trust to nearby buyers and corporate syndicates.
+                    Most Indian shops and local technicians don&apos;t have GST—your 10-digit mobile number is enough to list free. If you do have a GSTIN, adding it is optional and gives you an extra Verified GST Badge.
                   </p>
                 </div>
               </div>

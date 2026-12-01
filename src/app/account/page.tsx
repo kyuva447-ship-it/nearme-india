@@ -3,7 +3,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Wallet, Copy, History, QrCode, Settings, Bell, User } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabase/client';
 import { useToast } from '@/components/Toast';
 import QuickAuthModal from '@/components/QuickAuthModal';
 
@@ -31,26 +30,18 @@ export default function AccountPage() {
     const mergedPasses: VaultOrder[] = [];
 
     try {
-      const { data: recentOrders } = await supabase
-        .from('autonomous_treasury_ledger')
-        .select('*')
-        .eq('user_phone', userPhone)
-        .order('created_at', { ascending: false });
-
-      if (recentOrders) {
-        for (const o of recentOrders) {
-          const entry: VaultOrder = {
-            id: String(o.id),
-            amountInr: Number(o.gross_inr || 0),
-            status: String(o.status || 'RECORDED'),
-            createdAt: o.created_at || new Date().toISOString(),
-          };
-          if (entry.amountInr > 50) mergedOrders.push(entry);
-          else if (entry.status === 'PAID') mergedPasses.push(entry);
+      const ledgerRes = await fetch('/api/account/ledger');
+      if (ledgerRes.ok) {
+        const ledgerData = await ledgerRes.json();
+        if (Array.isArray(ledgerData.entries)) {
+          for (const entry of ledgerData.entries as VaultOrder[]) {
+            if (entry.amountInr > 50) mergedOrders.push(entry);
+            else if (entry.status === 'PAID') mergedPasses.push(entry);
+          }
         }
       }
     } catch {
-      // Supabase optional
+      // Ledger API optional
     }
 
     try {

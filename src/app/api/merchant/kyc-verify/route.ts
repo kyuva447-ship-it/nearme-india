@@ -23,9 +23,13 @@ export async function POST(req: Request) {
     }
 
     const sessionPhone = getVerifiedSessionPhone();
-    const targetPhone = sessionPhone || (typeof body.phone === 'string' ? body.phone.replace(/\D/g, '') : '');
-    if (!targetPhone) {
+    if (!sessionPhone) {
       return NextResponse.json({ error: 'Authentication required for KYC submission' }, { status: 401 });
+    }
+
+    const cleanUpi = typeof upi_id === 'string' ? upi_id.trim() : '';
+    if (!/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z]{2,32}$/.test(cleanUpi)) {
+      return NextResponse.json({ error: 'Valid settlement UPI ID is required (e.g. name@upi)' }, { status: 400 });
     }
 
     const ai = getGeminiClient();
@@ -66,9 +70,9 @@ export async function POST(req: Request) {
           .from('merchant_autopilot_nodes')
           .update({
             kyc_verified: true,
-            payout_upi_id: String(upi_id || ''),
+            payout_upi_id: cleanUpi,
           })
-          .eq('phone', targetPhone);
+          .eq('phone', sessionPhone);
       } catch {
         // Silent fallback when table is absent
       }

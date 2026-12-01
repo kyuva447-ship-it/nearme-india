@@ -30,7 +30,7 @@ export async function GET(req: Request) {
         const dbList = walletMerchants.map((m) => ({
           id: String(m.merchant_id),
           business_name: String(m.business_name),
-          gstin: String(m.gstin || '29AABCS1429B1ZQ'),
+          gstin: String(m.gstin || 'Phone Verified (No GST)'),
           category: String(m.category || 'Local Services'),
           city: String(m.city || 'Bengaluru'),
           pincode: '560001',

@@ -419,7 +419,7 @@ export default function Home() {
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Claim Free + 2 Free Customer Leads:</strong> List or claim your shop in 30 seconds with zero upfront payment and receive 2 free verified buyer leads immediately.
+                    <strong className="text-white">Claim Free + 2 Free Customer Leads (No GST Needed):</strong> List or claim your shop in 30 seconds using just your Shop Name &amp; Mobile Number — zero upfront fees and 2 free buyer leads immediately.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -431,7 +431,7 @@ export default function Home() {
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Guaranteed Escrow &amp; GST Trust Badge:</strong> Verify your GSTIN to boost your Trust Score and receive buyer-committed Razorpay escrow orders settled on Delivery OTP.
+                    <strong className="text-white">Safe Escrow &amp; Optional GST Badge:</strong> Accept 15/85 Razorpay Escrow orders settled on Delivery OTP. Have a GSTIN? Add it optionally to display an extra GST Verified Badge.
                   </span>
                 </li>
               </ul>
@@ -471,10 +471,10 @@ export default function Home() {
             </div>
             <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-extrabold text-cyan-300">
-                <FileCheck2 className="w-4 h-4 shrink-0" /> GSTIN Mod-36 Verification
+                <FileCheck2 className="w-4 h-4 shrink-0" /> Mobile + Optional GST Trust
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Businesses can verify their 15-character GSTIN using Mod-36 checksum validation so customers know who they are dealing with.
+                Small shops join free with Mobile Verification (no GST needed). Businesses with a GSTIN can optionally add it for Mod-36 verification.
               </p>
             </div>
             <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-1.5">

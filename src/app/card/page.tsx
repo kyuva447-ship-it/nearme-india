@@ -244,7 +244,7 @@ function ShopQrCardStudio() {
             Free Verified Shop QR Standee &amp; WhatsApp Business Card
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Create a printable counter QR standee and shareable WhatsApp business card in 15 seconds. Show customers your GSTIN verification, build instant trust, and unlock 2 free customer leads on NearMe India.
+            Create a printable counter QR standee and shareable WhatsApp business card in 15 seconds — <strong className="text-emerald-300">no GST required</strong>. Just enter your Shop Name &amp; Mobile Number to unlock 2 free customer leads (GST is optional).
           </p>
         </section>
 
@@ -318,14 +318,14 @@ function ShopQrCardStudio() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Optional 15-Char GSTIN (Adds Instant Verified Seal)
+                  GSTIN — Optional (No GST? Leave blank!)
                 </label>
                 <input
                   type="text"
                   maxLength={15}
                   value={gstin}
                   onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                  placeholder="29AABCS1429B1ZQ"
+                  placeholder="Leave blank if no GST (e.g. 29AABCS1429B1ZQ)"
                   className="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm font-mono uppercase text-white outline-none"
                 />
                 {gstCheck && (
