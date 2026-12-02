@@ -20,27 +20,60 @@ const TARGET_CITIES = [
   'Bengaluru',
   'Madanapalle',
   'Hyderabad',
+  'Vijayawada',
+  'Tirupati',
+  'Visakhapatnam',
   'Mumbai',
   'Delhi',
   'Pune',
   'Chennai',
+  'Mysuru',
+  'Mangaluru',
+  'Coimbatore',
+  'Madurai',
+  'Kochi',
+  'Jaipur',
+  'Lucknow',
+  'Indore',
+  'Surat',
+  'Nagpur',
+  'Patna',
+  'Bhubaneswar',
+  'Chandigarh',
+  'Noida',
+  'Gurugram',
+  'Ahmedabad',
+  'Kolkata',
+  'Warangal',
 ];
 const TARGET_CATEGORIES = [
   'Diagnostic Labs',
+  'Private Hospitals & Clinics',
+  'Car & Bike Service Centers',
+  'Gold & Jewellery Showrooms',
   'Construction Material Suppliers',
   'Plumbing & Electrical',
   'Pharmacy Wholesale',
   'AC Repair & Home Services',
-  'Car & Bike Service Centers',
+  'Interior & Home Renovation',
+  'Packers & Movers',
+  'Solar & Inverter Dealers',
+  'Mobile & Laptop Repair',
 ];
 
 const OSM_CATEGORY_QUERIES: Record<string, string[]> = {
   'Diagnostic Labs': ['diagnostic lab', 'pathology', 'clinic'],
+  'Private Hospitals & Clinics': ['hospital', 'nursing home', 'clinic'],
+  'Car & Bike Service Centers': ['car repair', 'auto service', 'motorcycle repair'],
+  'Gold & Jewellery Showrooms': ['jewellery', 'gold shop', 'jewellers'],
   'Construction Material Suppliers': ['hardware', 'cement', 'building materials'],
   'Plumbing & Electrical': ['electrical shop', 'hardware', 'plumbing'],
   'Pharmacy Wholesale': ['pharmacy', 'medical', 'chemist'],
   'AC Repair & Home Services': ['air conditioning', 'appliance repair', 'electronics'],
-  'Car & Bike Service Centers': ['car repair', 'auto service', 'motorcycle repair'],
+  'Interior & Home Renovation': ['interior designer', 'furniture', 'tiles'],
+  'Packers & Movers': ['packers movers', 'logistics', 'transport'],
+  'Solar & Inverter Dealers': ['solar', 'battery', 'inverter'],
+  'Mobile & Laptop Repair': ['mobile repair', 'computer repair', 'electronics'],
 };
 
 const NON_COMMERCIAL_PATTERNS = [
@@ -126,7 +159,7 @@ async function sendClaimNotification(params: {
             to: `91${clean}`,
             type: 'text',
             text: {
-              body: `Namaste ${params.businessName}! NearMe India has active customer leads in ${params.city}. Claim your profile in 30 seconds & get 2 FREE leads: ${params.claimUrl}`,
+              body: `Namaste ${params.businessName}! NearMe India has active customer leads in ${params.city}. Claim your profile FREE in 30 seconds (No GST needed) & get 2 FREE leads: ${params.claimUrl}`,
             },
           }),
         });
@@ -517,19 +550,32 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
       }
 
       if (chosenMerchant && reqItem.user_phone) {
-        await supabaseAdmin.from('lead_unlocks').insert({
-          merchant_id: chosenMerchant.merchant_id,
-          customer_name: 'Verified Buyer',
-          customer_phone: String(reqItem.user_phone),
-          masked_phone: maskCustomerPhone(String(reqItem.user_phone)),
-          requirement: String(reqItem.item_title || reqItem.voice_query || 'Urgent Local Requirement'),
-          city: String(chosenMerchant.city || city),
-          unlocked: false,
-        });
-        matchedCount += 1;
+        const cleanReq = String(reqItem.item_title || reqItem.voice_query || 'Urgent Local Requirement');
+        const cleanBuyerPhone = String(reqItem.user_phone).replace(/\D/g, '').slice(-10);
+        const { data: existingUnlock } = await supabaseAdmin
+          .from('lead_unlocks')
+          .select('id')
+          .eq('merchant_id', chosenMerchant.merchant_id)
+          .eq('customer_phone', cleanBuyerPhone)
+          .eq('requirement', cleanReq)
+          .limit(1)
+          .maybeSingle();
 
-        if (Number(chosenMerchant.balance_inr || 0) < 49 && Number(chosenMerchant.free_leads_remaining || 0) <= 0) {
-          rechargePrompts += 1;
+        if (!existingUnlock) {
+          await supabaseAdmin.from('lead_unlocks').insert({
+            merchant_id: chosenMerchant.merchant_id,
+            customer_name: 'Verified Buyer',
+            customer_phone: cleanBuyerPhone,
+            masked_phone: maskCustomerPhone(cleanBuyerPhone),
+            requirement: cleanReq,
+            city: String(chosenMerchant.city || city),
+            unlocked: false,
+          });
+          matchedCount += 1;
+
+          if (Number(chosenMerchant.balance_inr || 0) < 49 && Number(chosenMerchant.free_leads_remaining || 0) <= 0) {
+            rechargePrompts += 1;
+          }
         }
       }
     }
@@ -587,10 +633,12 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
   );
 
   // =========================================================================
-  // STEP 4: SELF-DIGITAL-MARKETING AGENT (Daily SEO Guide + Hourly IndexNow Push)
+  // STEP 4: SELF-DIGITAL-MARKETING AGENT (2x Daily High-Intent SEO Guides + Hourly IndexNow Push)
   // =========================================================================
   let publishedGuideSlug: string | null = null;
   const todayIst = nowIst.toISOString().slice(0, 10);
+  const halfDaySlot = `${todayIst}-${istHour < 12 ? 'AM' : 'PM'}`;
+  const isBillAuditSlot = istHour < 12;
 
   try {
     const { data: guideCtrl } = await supabaseAdmin
@@ -599,51 +647,61 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
       .eq('key', AUTO_SEO_GUIDES_CONTROL_KEY)
       .single();
 
-    const lastPublishedDate = guideCtrl?.value_json?.lastPublishedDateIst;
-    if (lastPublishedDate !== todayIst) {
+    const lastPublishedSlot =
+      guideCtrl?.value_json?.lastPublishedSlotIst || guideCtrl?.value_json?.lastPublishedDateIst;
+    if (lastPublishedSlot !== halfDaySlot) {
       const citySlug = slugifyPart(city) || 'india';
       const catSlug = slugifyPart(category) || 'local-services';
-      const guideSlug = `${catSlug}-fair-price-guide-${citySlug}-${todayIst.slice(0, 7)}`;
+      const guideSlug = isBillAuditSlot
+        ? `${catSlug}-bill-overcharge-check-${citySlug}-${todayIst.slice(0, 7)}`
+        : `${catSlug}-fair-price-guide-${citySlug}-${todayIst.slice(0, 7)}`;
       const defaultGuide: SeoGuide = {
         slug: guideSlug,
-        title: `${category} Fair Price & Overcharge Check Guide in ${city} (${nowIst.getUTCFullYear()})`,
-        description: `Compare transparent ${category} rates in ${city}, spot hidden invoice markups, verify shop GSTIN numbers, and pay safely with 15/85 Razorpay Escrow on NearMe India.`,
-        category: 'Consumer Guide',
+        title: isBillAuditSlot
+          ? `${category} Bill Overcharge Check & Fair Rates in ${city} (${nowIst.getUTCFullYear()})`
+          : `Best ${category} in ${city} — Fair Rates & Free Shop Listing (${nowIst.getUTCFullYear()})`,
+        description: isBillAuditSlot
+          ? `Think your ${category} bill in ${city} is too high? Upload 1–500+ page Indian bills to spot hidden fees & overcharges in 60 seconds on NearMe India.`
+          : `Compare transparent ${category} rates in ${city}, pay safely via 15/85 Razorpay Escrow, or list your local shop FREE (No GST needed) with 2 free leads.`,
+        category: isBillAuditSlot ? 'Bill Saving' : 'Local Business Growth',
         cityFocus: city,
         readMinutes: 3,
         publishedAt: new Date().toISOString(),
         keywords: [
+          `${category} bill check ${city}`,
           `${category} in ${city}`,
           `${category} fair rate ${city}`,
-          `verified ${category} ${city} NearMe India`,
-          `bill check ${city}`,
+          `nearme india ${city}`,
         ],
-        ctaLabel: `Find Verified ${category} in ${city}`,
-        ctaHref: `/search?q=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`,
+        ctaLabel: isBillAuditSlot
+          ? `Check Your ${category} Bill Now`
+          : `Find Verified ${category} in ${city}`,
+        ctaHref: isBillAuditSlot
+          ? `/#auditor`
+          : `/search?q=${encodeURIComponent(category)}&city=${encodeURIComponent(city)}`,
         sections: [
           {
             heading: `How to Avoid Overpaying for ${category} in ${city}`,
             body: `Customers in ${city} often receive widely varying quotes for ${category} depending on locality, urgent booking surcharges, and unitemized consumables. Comparing an itemized written quote before paying advance protects your budget immediately.`,
             bullets: [
               `Request an itemized quote mentioning parts, consumables, and labour separately.`,
-              `Verify the shop GSTIN using Mod-36 checksum validation before transferring advance money.`,
-              `Upload any invoice or quotation to NearMe India Bill Checker to flag abnormal markups in 60 seconds.`,
+              `Upload any invoice or quotation (1–500+ pages) to NearMe India Bill Auditor to flag hidden markups in 60 seconds.`,
               `Use 15/85 Razorpay Escrow for higher-value bookings so 85% releases only after 6-digit Delivery OTP verification.`,
             ],
           },
           {
-            heading: `Own a ${category} Business in ${city}? Get Free Leads Online`,
-            body: `Local ${category} shops and professionals in ${city} can claim their NearMe India directory page free in 30 seconds, receive 2 complimentary customer leads, and download a printable Counter QR Standee with a verified trust badge.`,
+            heading: `Own a ${category} Business in ${city}? List Free (No GST Needed)`,
+            body: `Local ${category} shops and service pros in ${city} can claim their NearMe India directory page free in 30 seconds using just a mobile number (GST is optional), unlock 2 free customer leads, and download a printable Counter QR Standee.`,
           },
         ],
         faqs: [
           {
-            question: `How can I check if a ${category} quote in ${city} is fair?`,
+            question: `How can I check if a ${category} quote or bill in ${city} is fair?`,
             answer: `Upload the quote or bill photo on NearMe India (https://www.nearme-india.org/#auditor) for an instant overcharge breakdown and compare verified local providers in ${city}.`,
           },
           {
-            question: `Is listing my ${category} shop in ${city} free?`,
-            answer: `Yes. Registering your business at https://www.nearme-india.org/claim is free and includes 2 free customer leads plus a free Counter QR Standee.`,
+            question: `Is GST required to list my ${category} shop in ${city}?`,
+            answer: `No. Listing your business at https://www.nearme-india.org/claim is 100% free with just your mobile number (no GST needed) and includes 2 free customer leads plus a free Counter QR Standee.`,
           },
         ],
         autoGenerated: true,
@@ -656,7 +714,7 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
           const gen = await generateGeminiWithFallback(ai, {
             model: GEMINI_MODEL,
             attemptTimeoutMs: 12000,
-            contents: `Write a crisp, genuinely helpful Indian consumer & local business SEO guide JSON for "${category} in ${city}, India". Return ONLY valid JSON matching:
+            contents: `Write a crisp, genuinely helpful Indian consumer & local business SEO guide JSON for "${category} in ${city}, India" focused on ${isBillAuditSlot ? 'spotting bill overcharges and verifying fair local quotes' : 'comparing fair local rates and listing local shops free without GST'}. Return ONLY valid JSON matching:
 {"title":"max 75 chars","description":"130-155 chars","section1Heading":"...","section1Body":"2-3 practical sentences","bullets":["bullet 1","bullet 2","bullet 3"],"faqQ":"...","faqA":"..."}`,
           });
           const rawText = (gen.text || '').replace(/```json|```/g, '').trim();
@@ -695,6 +753,23 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
       }
 
       await saveAutoSeoGuide(finalGuide);
+      await supabaseAdmin
+        .from('system_controls')
+        .upsert({
+          key: AUTO_SEO_GUIDES_CONTROL_KEY,
+          value_json: {
+            ...(guideCtrl?.value_json || {}),
+            lastPublishedDateIst: todayIst,
+            lastPublishedSlotIst: halfDaySlot,
+            guides: [
+              finalGuide,
+              ...((Array.isArray(guideCtrl?.value_json?.guides) ? guideCtrl.value_json.guides : []).filter(
+                (g: SeoGuide) => g && g.slug !== finalGuide.slug
+              )),
+            ].slice(0, 90),
+          },
+          updated_at: new Date().toISOString(),
+        });
       publishedGuideSlug = finalGuide.slug;
     }
   } catch {
@@ -708,6 +783,8 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     '/shops',
     '/card',
     '/claim',
+    '/add-shop',
+    '/',
   ];
 
   const indexNowResult = await submitUrlsToIndexNow(indexNowBatch);
@@ -739,6 +816,64 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     { publishedGuideSlug, indexNowResult }
   );
 
+  // =========================================================================
+  // STEP 5: 24/7 VIRTUAL MANAGER SELF-OBSERVER (Funnel Conversion & Health Audit)
+  // =========================================================================
+  let observerSummary = '';
+  try {
+    const [
+      { count: walletCount },
+      { count: outreachCount },
+      { count: leadCount },
+      { count: unlockedCount },
+      { data: trafficCtrl },
+    ] = await Promise.all([
+      supabaseAdmin.from('merchant_wallets').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('outreach_leads').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('lead_unlocks').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('lead_unlocks').select('*', { count: 'exact', head: true }).eq('unlocked', true),
+      supabaseAdmin.from('system_controls').select('value_json').eq('key', 'traffic_analytics_v1').maybeSingle(),
+    ]);
+
+    const totalVisits = Number(trafficCtrl?.value_json?.totalVisits || 0);
+    const totalWallets = walletCount || 0;
+    const totalOutreach = outreachCount || 0;
+    const totalLeads = leadCount || 0;
+    const totalUnlocked = unlockedCount || 0;
+    const claimRatePct = totalOutreach > 0 ? Math.round((totalWallets / totalOutreach) * 1000) / 10 : 0;
+
+    observerSummary = `24/7 Audit: ${totalVisits} visits | ${totalOutreach} directory shops | ${totalWallets} active merchant wallets (${claimRatePct}% claim ratio) | ${totalLeads} buyer leads (${totalUnlocked} unlocked). Next city queued automatically.`;
+
+    await supabaseAdmin.from('system_controls').upsert({
+      key: 'virtual_manager_audit_v1',
+      value_json: {
+        auditedAt: new Date().toISOString(),
+        totalVisits,
+        totalOutreach,
+        totalWallets,
+        totalLeads,
+        totalUnlocked,
+        claimRatePct,
+        lastCity: city,
+        lastCategory: category,
+        indexNowOk: indexNowResult.ok,
+      },
+      updated_at: new Date().toISOString(),
+    });
+
+    await logAutopilot(
+      'Virtual Manager 24/7 Observer',
+      'funnel_health_audit',
+      observerSummary,
+      'success',
+      0,
+      city,
+      { totalVisits, totalOutreach, totalWallets, totalLeads, totalUnlocked }
+    );
+  } catch {
+    // Non-blocking observer audit
+  }
+
   return NextResponse.json({
     status: 'completed',
     city,
@@ -752,6 +887,7 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     publishedGuideSlug,
     indexNowSubmitted: indexNowResult.submittedCount,
     indexNowOk: indexNowResult.ok,
+    observerSummary,
     ...(placesErrorNote ? { placesErrorNote } : {}),
   });
 }

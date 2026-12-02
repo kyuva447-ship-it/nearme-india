@@ -62,6 +62,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'bhopal',
     'patna',
     'mysuru',
+    'mangaluru',
+    'madurai',
+    'warangal',
+    'bhubaneswar',
+    'vadodara',
     'vijayawada',
     'tirupati',
     'noida',
@@ -82,6 +87,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'ac-repair',
     'carpenter',
     'hospital-bill-audit',
+    'hospital-bill-overcharge-check',
+    'car-garage-bill-check',
+    'gold-making-charges-check',
     'wholesale-cement-tmt',
     'pharmacy-jan-aushadhi',
     'gold-bullion-making',
@@ -91,6 +99,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'bike-repair',
     'solar-panel-installation',
     'pest-control',
+    'interior-renovation',
+    'packers-movers',
+    'mobile-laptop-repair',
   ];
 
   const programmaticRoutes: MetadataRoute.Sitemap = citiesAndPincodes.flatMap((city) =>

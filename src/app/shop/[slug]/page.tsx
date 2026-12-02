@@ -17,6 +17,7 @@ import { fetchPublicShopBySlug, fetchPublicShops } from '@/lib/shopDirectory';
 import ViralShareBar from '@/components/ViralShareBar';
 import EmbedBadgeWidget from '@/components/EmbedBadgeWidget';
 import InstantRazorpayButton from '@/components/InstantRazorpayButton';
+import ShopLeadCaptureBox from '@/components/ShopLeadCaptureBox';
 
 export const revalidate = 300;
 
@@ -136,10 +137,10 @@ export default async function PublicShopPage({ params }: PageProps) {
                 Own {shop.businessName}?
               </p>
               <h2 className="text-base sm:text-lg font-black text-white">
-                Claim This Page Free in 30 Seconds &amp; Unlock 2 Free Customer Leads
+                Claim This Page Free in 30 Seconds (No GST Needed) &amp; Get 2 Free Leads
               </h2>
               <p className="text-xs text-slate-300">
-                Add your GSTIN for a 96% Trust Badge, receive direct customer phone calls, and download your free Counter QR Standee.
+                Register with just your Mobile Number (GST is optional), receive direct customer phone numbers, and download your free Counter QR Standee.
               </p>
             </div>
             <Link
@@ -278,6 +279,13 @@ export default async function PublicShopPage({ params }: PageProps) {
             </div>
           </div>
         </section>
+
+        <ShopLeadCaptureBox
+          shopName={shop.businessName}
+          city={shop.city}
+          category={shop.category}
+          merchantId={shop.source === 'merchant_wallet' ? shop.refId : null}
+        />
 
         <ViralShareBar
           title={`${shop.businessName} (${shop.category}) in ${shop.city} — Verified on NearMe India`}

@@ -228,16 +228,16 @@ export default function OwnerPortal() {
 
   const READY_PROMO_POSTS = [
     {
-      label: 'For Customers (Hospital & Garage Bill Saving)',
-      text: `Never overpay on hospital, pharmacy, car service, or contractor bills again!\n\nUpload any Indian bill (even 100+ page PDFs) on NearMe India to spot hidden markups in 60 seconds + pay safely via 15/85 Razorpay Escrow.\n\nTry free now: https://www.nearme-india.org`,
+      label: 'For Customers (Hospital, Garage & Gold Bill Saving)',
+      text: `Never overpay on hospital, pharmacy, car/bike garage, gold, or B2B bills again!\n\nUpload any Indian bill (1–500+ pages) on NearMe India to spot hidden overcharges in 60 seconds + pay safely via 15/85 Razorpay Escrow.\n\nTry free now: https://www.nearme-india.org`,
     },
     {
-      label: 'For Shop Owners (Free Listing + 2 Free Leads + Free QR)',
-      text: `Own a shop, clinic, garage, or local service business in India?\n\n1. List your business FREE in 30 seconds\n2. Get 2 FREE customer leads immediately\n3. Download your FREE Verified Counter QR Standee with GSTIN seal\n\nClaim your free shop page: https://www.nearme-india.org/claim`,
+      label: 'For Shop Owners (No GST Needed + 2 Free Leads + Free QR)',
+      text: `Own a shop, garage, clinic, kirana, or local service business in India?\n\n1. List your shop FREE in 30 seconds (No GST needed — mobile number only!)\n2. Get 2 FREE customer leads immediately\n3. Download your FREE Counter QR Standee\n\nClaim your free shop page: https://www.nearme-india.org/claim`,
     },
     {
-      label: 'Free Counter QR Standee Viral Hook',
-      text: `Local shop owners: stop paying designers for counter QR cards!\n\nGenerate your FREE printable Verified Shop QR Standee & WhatsApp Business Card with live GSTIN Trust Badge in 30 seconds:\nhttps://www.nearme-india.org/card`,
+      label: 'Free Counter QR Standee Viral Hook (No GST Required)',
+      text: `Local shop owners: stop paying designers for counter QR cards!\n\nGenerate your FREE printable Verified Shop QR Standee & WhatsApp Business Card in 30 seconds (No GST needed):\nhttps://www.nearme-india.org/card`,
     },
   ];
 
@@ -255,8 +255,8 @@ export default function OwnerPortal() {
     return [
       `Namaste ${lead.business_name} team!`,
       `Your shop is now listed on NearMe India (https://www.nearme-india.org) for local buyers in ${lead.city} searching for ${lead.category}.`,
-      `- Claim free in 30 seconds & get 2 FREE customer phone numbers`,
-      `- Download your FREE Counter QR Standee & GSTIN Trust Badge`,
+      `- Claim FREE in 30 seconds (No GST needed — only Mobile Number) & get 2 FREE customer leads`,
+      `- Download your FREE Counter QR Standee & WhatsApp Business Card`,
       `- Optional Razorpay 15/85 UPI Escrow for guaranteed payments`,
       `Claim your profile here: ${claimUrl}`,
     ].join('\n');
@@ -424,6 +424,66 @@ export default function OwnerPortal() {
             </button>
           </div>
         </div>
+
+        {/* Virtual Manager Auto-Diagnostic & Conversion Plan */}
+        {(() => {
+          const recentErrors = (snapshot?.autopilotLogs || []).filter((l) => l.status === 'error').length;
+          const totalVisits = snapshot?.trafficStats?.totalVisits || 0;
+          const claimedCount = Number(m.claimed_outreach_leads || 0);
+          const totalRev = Number(m.total_revenue_inr || 0);
+          const indexedShops = snapshot?.selfMarketing?.indexedShopCount || 0;
+
+          let topDiagnosis = '';
+          let topAction = '';
+          if (snapshot?.agentsPaused) {
+            topDiagnosis = 'Your 24/7 AI Agents are currently PAUSED — no new shops or SEO guides are being created.';
+            topAction = 'Tap "Resume Agents" above so hourly Pan-India shop discovery & IndexNow SEO pings restart.';
+          } else if (totalVisits < 100) {
+            topDiagnosis = `Your site has ${indexedShops} indexed shop pages and 2x daily SEO guides running automatically, but early traffic is still building (${totalVisits} tracked visits).`;
+            topAction = 'Tap "Ping Search Engines Now" below + share 1 No-GST poster on WhatsApp Status & Facebook Marketplace today to bring your first 100 visitors.';
+          } else if (claimedCount < 10) {
+            topDiagnosis = `Visitors are arriving (${totalVisits} visits), but only ${claimedCount} shops have claimed their free profile so far.`;
+            topAction = 'Send the 1-tap WhatsApp invite (No GST Needed) to 5 pending shops in the Outreach Queue below — every claimed shop gets 2 free leads and converts to ₹199/₹299 faster.';
+          } else if (totalRev === 0) {
+            topDiagnosis = `${claimedCount} shops are claimed and live! Now the goal is converting your first ₹49 bill audit or ₹199/₹299 merchant upgrade.`;
+            topAction = 'Share the Bill Auditor link (nearme-india.org/#auditor) in local city groups — hospital & car garage bill checks convert fastest to ₹49 UPI unlocks.';
+          } else {
+            topDiagnosis = `Revenue is flowing (₹${totalRev.toLocaleString('en-IN')} total) with ${claimedCount} claimed shops and ${m.active_pro_subscriptions} active Verified Pro plans!`;
+            topAction = 'Keep the 24/7 autopilot running across 28 Indian cities and follow up with shops whose 2 free leads are used up to upgrade them to ₹299/mo Pro.';
+          }
+
+          return (
+            <section className="bg-gradient-to-r from-indigo-950/70 via-slate-900 to-emerald-950/60 border border-indigo-500/40 rounded-2xl p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Bot className="w-5 h-5 text-indigo-300" />
+                  <h2 className="text-sm sm:text-base font-black text-white">
+                    Virtual Manager — Live Agent Audit &amp; Money Conversion Plan
+                  </h2>
+                </div>
+                <span
+                  className={`text-[11px] font-mono px-2.5 py-1 rounded-lg border ${
+                    recentErrors === 0 && !snapshot?.agentsPaused
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                      : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  }`}
+                >
+                  {snapshot?.agentsPaused
+                    ? 'AGENTS PAUSED'
+                    : recentErrors === 0
+                      ? 'ALL AGENTS HEALTHY (28 CITIES • 2x DAILY SEO)'
+                      : `${recentErrors} RECENT AGENT WARNING(S)`}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <strong className="text-indigo-300">Diagnosis:</strong> {topDiagnosis}
+              </p>
+              <p className="text-xs sm:text-sm text-emerald-200 leading-relaxed bg-slate-950/60 border border-emerald-500/30 rounded-xl p-3">
+                <strong className="text-emerald-400">Priority Next Move:</strong> {topAction}
+              </p>
+            </section>
+          );
+        })()}
 
         {/* Live Money KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">

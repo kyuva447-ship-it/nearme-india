@@ -33,3 +33,19 @@ jobs:
             echo "Autopilot call failed with HTTP ${HTTP_CODE}"
             exit 1
           fi
+
+      - name: 24/7 Live Site Uptime & Funnel Watchdog
+        run: |
+          FAIL=0
+          for path in "/" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/sitemap.xml" "/llms.txt" "/api/verify"; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${path}")
+            echo "WATCHDOG ${path} -> HTTP ${CODE}"
+            if [ "$CODE" != "200" ]; then
+              FAIL=$((FAIL+1))
+            fi
+          done
+          if [ "$FAIL" -gt 0 ]; then
+            echo "Watchdog detected ${FAIL} unhealthy live endpoints!"
+            exit 1
+          fi
+          echo "All 10 core NearMe India live endpoints passed 200 OK."
