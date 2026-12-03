@@ -34,18 +34,37 @@ jobs:
             exit 1
           fi
 
-      - name: 24/7 Live Site Uptime & Funnel Watchdog
+      - name: 24/7 Live Site Uptime, Security & Funnel Watchdog
+        if: always()
         run: |
           FAIL=0
-          for path in "/" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/sitemap.xml" "/llms.txt" "/api/verify"; do
+          for path in "/" "/tools" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/llms.txt" "/api/verify"; do
             CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${path}")
             echo "WATCHDOG ${path} -> HTTP ${CODE}"
             if [ "$CODE" != "200" ]; then
               FAIL=$((FAIL+1))
             fi
           done
+
+          # Verify first live shop page loads 200 OK
+          FIRST_SHOP=$(curl -s --max-time 20 "https://www.nearme-india.org/shops" | grep -o "/shop/[a-z0-9-]*" | head -1)
+          if [ -n "$FIRST_SHOP" ]; then
+            SHOP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${FIRST_SHOP}")
+            echo "WATCHDOG ${FIRST_SHOP} -> HTTP ${SHOP_CODE}"
+            if [ "$SHOP_CODE" != "200" ]; then
+              FAIL=$((FAIL+1))
+            fi
+          fi
+
+          # Verify protected merchant API stays locked (401)
+          SEC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://www.nearme-india.org/api/merchant/node")
+          echo "SECURITY /api/merchant/node -> HTTP ${SEC_CODE} (expect 401)"
+          if [ "$SEC_CODE" != "401" ]; then
+            FAIL=$((FAIL+1))
+          fi
+
           if [ "$FAIL" -gt 0 ]; then
-            echo "Watchdog detected ${FAIL} unhealthy live endpoints!"
+            echo "Watchdog detected ${FAIL} unhealthy live check(s)!"
             exit 1
           fi
-          echo "All 10 core NearMe India live endpoints passed 200 OK."
+          echo "All live pages, shop profile, and security checks passed every-hour verification."
