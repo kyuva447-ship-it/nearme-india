@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   QrCode,
   BookOpen,
+  Calculator,
 } from 'lucide-react';
 import PhoneAuthModal from './QuickAuthModal';
 import PWAInstallButton from './PWAInstallButton';
@@ -140,6 +141,13 @@ export default function TelemetryBar() {
           >
             <QrCode className="w-3.5 h-3.5 text-amber-400" />
             Free Shop QR
+          </Link>
+          <Link
+            href="/tools"
+            className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 hover:text-white transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+          >
+            <Calculator className="w-3.5 h-3.5 text-cyan-300" />
+            Free Tools
           </Link>
           <Link
             href="/guides"
@@ -314,6 +322,13 @@ export default function TelemetryBar() {
         >
           <Store className="w-3.5 h-3.5 text-emerald-400" />
           Live Shops
+        </Link>
+        <Link
+          href="/tools"
+          className="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 whitespace-nowrap shrink-0 flex items-center gap-1"
+        >
+          <Calculator className="w-3.5 h-3.5 text-cyan-300" />
+          Free Tools
         </Link>
         <Link
           href="/guides"

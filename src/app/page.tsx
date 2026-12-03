@@ -368,7 +368,7 @@ export default function Home() {
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Find Trusted Local Pros:</strong> Search Plumbers, Electricians, Diagnostic Labs, Cement &amp; Wholesale Dealers verified by GSTIN checksums.
+                    <strong className="text-white">Find Trusted Local Pros:</strong> Search Plumbers, Electricians, Garages, Diagnostic Labs &amp; Wholesale Dealers verified by Mobile &amp; optional GSTIN checks.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -387,10 +387,16 @@ export default function Home() {
 
               <div className="flex flex-wrap gap-2.5 pt-2">
                 <Link
-                  href="/search"
+                  href="/tools"
                   className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors"
                 >
-                  Find Local Services <ArrowRight className="w-3.5 h-3.5" />
+                  Free Bill &amp; Gold Calculators <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/search"
+                  className="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                >
+                  Find Local Services
                 </Link>
                 <Link
                   href="/escrow"

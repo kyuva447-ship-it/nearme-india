@@ -781,6 +781,7 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     ...(publishedGuideSlug ? [`/guides/${publishedGuideSlug}`, '/guides'] : []),
     `/services/${slugifyPart(city) || 'bengaluru'}/${slugifyPart(category) || 'diagnostic-labs'}`,
     '/shops',
+    '/tools',
     '/card',
     '/claim',
     '/add-shop',

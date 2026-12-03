@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import { SEEDED_MERCHANTS, ZONE_WHOLESALE_INDEX } from '@/lib/seeded-marketplace';
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { buildShopSlug } from '@/lib/shopDirectory';
+import ShopLeadCaptureBox from '@/components/ShopLeadCaptureBox';
+import ViralShareBar from '@/components/ViralShareBar';
 
 function formatSlug(raw: string): string {
   return decodeURIComponent(raw || '')
@@ -48,26 +51,53 @@ async function getCategoryData(citySlug: string, categorySlug: string) {
     !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
   ) {
     try {
-      const { data } = await supabaseAdmin
-        .from('merchant_wallets')
-        .select('merchant_id, business_name, gstin, category, city, trust_score, is_verified_pro')
-        .ilike('city', `%${formattedCity}%`)
-        .order('is_verified_pro', { ascending: false })
-        .order('trust_score', { ascending: false })
-        .limit(8);
+      const [{ data }, { data: leadRows }] = await Promise.all([
+        supabaseAdmin
+          .from('merchant_wallets')
+          .select('merchant_id, business_name, gstin, category, city, trust_score, is_verified_pro')
+          .ilike('city', `%${formattedCity}%`)
+          .order('is_verified_pro', { ascending: false })
+          .order('trust_score', { ascending: false })
+          .limit(8),
+        supabaseAdmin
+          .from('outreach_leads')
+          .select('id, business_name, city, category, address, rating')
+          .ilike('city', `%${formattedCity}%`)
+          .order('created_at', { ascending: false })
+          .limit(6),
+      ]);
 
       if (data && data.length > 0) {
-        liveProMerchants = data.map((m) => ({
-          id: m.merchant_id,
-          business_name: m.business_name,
-          gstin: m.gstin || 'MOD36-VERIFIED',
-          category: m.category,
-          city: m.city,
-          pincode: 'Verified Hub',
-          trust_score: Number(m.trust_score || 92),
-          is_verified_pro: Boolean(m.is_verified_pro),
-          liveCashOrderInr: 29900,
-        }));
+        liveProMerchants = data
+          .filter((m) => !/test-biz|demo|dummy/i.test(String(m.merchant_id || '')))
+          .map((m) => ({
+            id: m.merchant_id,
+            business_name: m.business_name,
+            gstin: m.gstin || 'Phone Verified (No GST)',
+            category: m.category,
+            city: m.city,
+            pincode: 'Verified Hub',
+            trust_score: Number(m.trust_score || 92),
+            is_verified_pro: Boolean(m.is_verified_pro),
+            liveCashOrderInr: 29900,
+          }));
+      }
+
+      if (leadRows && leadRows.length > 0) {
+        const discoveredCards = leadRows
+          .filter((l) => !/test-biz|demo|dummy/i.test(String(l.business_name || '')))
+          .map((l) => ({
+            id: buildShopSlug(String(l.business_name), String(l.city || formattedCity), `lead-${l.id}`),
+            business_name: String(l.business_name),
+            gstin: 'Local Directory (No GST Required)',
+            category: String(l.category || formattedCategory),
+            city: String(l.city || formattedCity),
+            pincode: String(l.address || formattedCity).slice(0, 32),
+            trust_score: l.rating ? Math.min(96, Math.round(Number(l.rating) * 19)) : 84,
+            is_verified_pro: false,
+            liveCashOrderInr: 14900,
+          }));
+        liveProMerchants = [...liveProMerchants, ...discoveredCards].slice(0, 10);
       }
     } catch {
       // Fallback cleanly to seeded merchants
@@ -165,10 +195,10 @@ export default async function ProgrammaticCityCategoryPage({
         },
         {
           '@type': 'Question',
-          name: `How can a ${data.formattedCategory} business in ${data.formattedCity} get listed free?`,
+          name: `Is GST required to list my ${data.formattedCategory} business in ${data.formattedCity}?`,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `Visit https://www.nearme-india.org/claim to register in 30 seconds for free, unlock 2 complimentary customer leads, and download a free Counter QR Standee.`,
+            text: `No GST is needed! Visit https://www.nearme-india.org/claim to register free in 30 seconds with just your mobile number, unlock 2 free customer leads, and download a free Counter QR Standee.`,
           },
         },
       ],
@@ -313,15 +343,57 @@ export default async function ProgrammaticCityCategoryPage({
                       </span>
                     </div>
                     <Link
-                      href={`/merchant-claim/${m.id}`}
+                      href={m.id.includes('--lead-') ? `/shop/${m.id}` : `/merchant-claim/${m.id}`}
                       className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 text-xs font-black rounded-xl flex items-center gap-1"
                     >
-                      Book with Escrow <ChevronRight className="w-3.5 h-3.5" />
+                      {m.id.includes('--lead-') ? 'View Shop & Quote' : 'Book with Escrow'}{' '}
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* Direct Buyer Lead Capture on Every City/Category Landing Page */}
+        <ShopLeadCaptureBox
+          shopName={`${data.formattedCategory} in ${data.formattedCity}`}
+          city={data.formattedCity}
+          category={data.formattedCategory}
+        />
+
+        <ViralShareBar
+          title={`${data.formattedCategory} in ${data.formattedCity} — Fair Rates & Verified Shops | NearMe India`}
+          url={canonical}
+          summary={`Compare fair ${data.formattedCategory} quotes in ${data.formattedCity}, audit bills free, or list your shop free (No GST needed).`}
+          heading={`Share ${data.formattedCity} ${data.formattedCategory} Rates on WhatsApp`}
+        />
+
+        {/* Internal SEO Cross-Link Mesh (Boosts Googlebot Crawling Across Cities & Calculators) */}
+        <section className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h2 className="text-sm font-extrabold text-white">
+            Popular Free Checks &amp; Services in {data.formattedCity}
+          </h2>
+          <div className="flex flex-wrap gap-2 text-xs">
+            {[
+              { label: 'Free Bill & Gold Calculators', href: '/tools' },
+              { label: `Hospital Bill Check (${data.formattedCity})`, href: `/services/${params.city}/hospital-bill-overcharge-check` },
+              { label: `Car Garage Check (${data.formattedCity})`, href: `/services/${params.city}/car-garage-bill-check` },
+              { label: `Gold Making Check (${data.formattedCity})`, href: `/services/${params.city}/gold-making-charges-check` },
+              { label: `Diagnostic Labs (${data.formattedCity})`, href: `/services/${params.city}/diagnostic-labs` },
+              { label: `Plumbers (${data.formattedCity})`, href: `/services/${params.city}/plumber` },
+              { label: `AC Repair (${data.formattedCity})`, href: `/services/${params.city}/ac-repair` },
+              { label: 'List Your Shop Free (No GST)', href: '/claim' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         </section>
       </main>

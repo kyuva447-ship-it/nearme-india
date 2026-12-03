@@ -12,7 +12,13 @@ interface TrafficStatsPayload {
   lastVisitAt: string;
 }
 
-function classifySource(referrer: string, refCode: string): string {
+function classifySource(referrer: string, refCode: string, utmSource: string): string {
+  const utm = utmSource.toLowerCase();
+  if (utm.includes('whatsapp') || utm === 'wa') return 'WhatsApp';
+  if (utm.includes('telegram') || utm === 'tg') return 'Telegram';
+  if (utm.includes('instagram') || utm === 'ig') return 'Instagram';
+  if (utm.includes('facebook') || utm === 'fb') return 'Facebook';
+  if (utm.includes('youtube') || utm === 'yt') return 'YouTube';
   if (refCode) return 'Shop Referral';
   const r = referrer.toLowerCase();
   if (!r) return 'Direct';
@@ -20,7 +26,10 @@ function classifySource(referrer: string, refCode: string): string {
   if (r.includes('bing.') || r.includes('duckduckgo.') || r.includes('yahoo.')) return 'Bing / IndexNow';
   if (r.includes('chatgpt.') || r.includes('perplexity.') || r.includes('claude.')) return 'AI Search';
   if (r.includes('whatsapp') || r.includes('wa.me')) return 'WhatsApp';
-  if (r.includes('facebook.') || r.includes('instagram.') || r.includes('t.co') || r.includes('linkedin.')) {
+  if (r.includes('t.me') || r.includes('telegram.')) return 'Telegram';
+  if (r.includes('instagram.')) return 'Instagram';
+  if (r.includes('facebook.') || r.includes('fb.com') || r.includes('m.facebook')) return 'Facebook';
+  if (r.includes('t.co') || r.includes('linkedin.') || r.includes('youtube.')) {
     return 'Social Media';
   }
   return 'Web Referral';
@@ -33,6 +42,7 @@ export async function POST(req: Request) {
     const cleanPath = rawPath.startsWith('/') ? rawPath.slice(0, 80) : '/';
     const referrer = typeof body?.referrer === 'string' ? body.referrer.slice(0, 200) : '';
     const refCode = typeof body?.ref === 'string' ? body.ref.trim().slice(0, 40) : '';
+    const utmSource = typeof body?.utmSource === 'string' ? body.utmSource.trim().slice(0, 40) : '';
 
     // Skip owner/api internal routes from public visitor counts
     if (cleanPath.startsWith('/owner') || cleanPath.startsWith('/api')) {
@@ -47,7 +57,7 @@ export async function POST(req: Request) {
     }
 
     const todayIst = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const source = classifySource(referrer, refCode);
+    const source = classifySource(referrer, refCode, utmSource);
     const pageBucket = cleanPath.startsWith('/shop/')
       ? '/shop/[profile]'
       : cleanPath.startsWith('/guides/')

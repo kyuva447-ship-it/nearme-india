@@ -159,7 +159,7 @@ export default async function GuideDetailPage({ params }: PageProps) {
                 <ShieldCheck className="w-4 h-4" /> Try NearMe India Live Now
               </p>
               <p className="text-sm font-bold text-white">
-                Audit bills in 60s, lock 15/85 Razorpay Escrow, or claim your shop free with 2 leads.
+                Audit bills in 60s, use our free Gold/Hospital/Garage calculators, or list your shop free (No GST needed) + 2 free leads.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -168,6 +168,12 @@ export default async function GuideDetailPage({ params }: PageProps) {
                 className="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black whitespace-nowrap flex items-center justify-center gap-2 transition-colors"
               >
                 {guide.ctaLabel} <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/tools"
+                className="px-4 py-3 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-400/50 text-cyan-200 text-xs sm:text-sm font-black whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors"
+              >
+                Free Calculators
               </Link>
               <InstantRazorpayButton
                 label="₹49 Express Pass (UPI)"

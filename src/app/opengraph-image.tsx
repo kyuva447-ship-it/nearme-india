@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'NearMe India — Verified Hyper-Local Business Directory & B2B Trade Network';
+export const alt =
+  'NearMe India — Spot Hidden Bill Overcharges, Free Shop Listing (No GST Needed) & 15/85 UPI Escrow';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -13,47 +14,168 @@ export default function OGImage() {
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#0f172a',
-          backgroundImage: 'linear-gradient(135deg, rgba(30, 27, 75, 0.8) 0%, rgba(15, 23, 42, 1) 100%)',
-          padding: '80px',
+          justifyContent: 'space-between',
+          backgroundColor: '#020617',
+          backgroundImage:
+            'radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.28) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.25) 0%, transparent 45%)',
+          padding: '54px 64px',
+          fontFamily: 'sans-serif',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '32px', marginBottom: '40px' }}>
-            <div style={{
-              width: '120px',
-              height: '120px',
-              background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
-              borderRadius: '24px',
-              border: '4px solid rgba(99, 102, 241, 0.3)',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              position: 'relative'
-            }}>
-              <div style={{ color: 'white', fontSize: '72px', fontWeight: '900', fontFamily: 'sans-serif' }}>N</div>
-              <div style={{
-                position: 'absolute',
-                top: '20px',
-                right: '20px',
-                width: '16px',
-                height: '16px',
-                background: 'linear-gradient(135deg, #ff6b00 0%, #10b981 100%)',
-                borderRadius: '50%'
-              }} />
+        {/* Top Brand + Free Badge */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+            <div
+              style={{
+                width: '64px',
+                height: '64px',
+                borderRadius: '18px',
+                background: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#020617',
+                fontSize: '38px',
+                fontWeight: 900,
+              }}
+            >
+              N
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <h1 style={{ color: 'white', fontSize: '84px', fontWeight: '900', margin: 0, letterSpacing: '-0.05em' }}>NearMe</h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ color: 'transparent', backgroundImage: 'linear-gradient(90deg, #ff6b00, #10b981)', backgroundClip: 'text', fontSize: '32px', fontWeight: '900', letterSpacing: '0.2em' }}>INDIA</span>
-                <span style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontSize: '18px', fontWeight: 'bold', padding: '4px 12px', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.3)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>VERIFIED</span>
-              </div>
+              <span
+                style={{
+                  color: '#ffffff',
+                  fontSize: '36px',
+                  fontWeight: 900,
+                  letterSpacing: '-0.03em',
+                }}
+              >
+                NearMe India
+              </span>
+              <span
+                style={{
+                  color: '#34d399',
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                }}
+              >
+                WWW.NEARME-INDIA.ORG
+              </span>
             </div>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              padding: '12px 24px',
+              borderRadius: '14px',
+              backgroundColor: 'rgba(16, 185, 129, 0.16)',
+              border: '2px solid rgba(52, 211, 153, 0.6)',
+              color: '#a7f3d0',
+              fontSize: '20px',
+              fontWeight: 800,
+              letterSpacing: '0.04em',
+            }}
+          >
+            FREE TO START • NO GST NEEDED
+          </div>
         </div>
-        <p style={{ color: '#cbd5e1', fontSize: '42px', textAlign: 'center', maxWidth: '900px', lineHeight: 1.4, fontWeight: '500' }}>
-          Verified Hyper-Local Business Directory & B2B Trade Network
-        </p>
+
+        {/* Main Scroll-Stopping Headline */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div
+            style={{
+              color: '#ffffff',
+              fontSize: '58px',
+              fontWeight: 900,
+              lineHeight: 1.12,
+              letterSpacing: '-0.03em',
+            }}
+          >
+            Stop Overpaying on Any Indian Bill.
+          </div>
+          <div
+            style={{
+              color: '#67e8f9',
+              fontSize: '34px',
+              fontWeight: 700,
+              lineHeight: 1.25,
+            }}
+          >
+            Hospital, Car Garage, Gold, Pharmacy &amp; B2B Bills + Free Local Shop Leads
+          </div>
+        </div>
+
+        {/* 3 Proof Value Blocks */}
+        <div style={{ display: 'flex', gap: '20px', width: '100%' }}>
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              padding: '20px 24px',
+              borderRadius: '18px',
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              border: '2px solid rgba(6, 182, 212, 0.45)',
+            }}
+          >
+            <span style={{ color: '#22d3ee', fontSize: '24px', fontWeight: 900 }}>
+              1–500+ Page Bill Check
+            </span>
+            <span style={{ color: '#cbd5e1', fontSize: '18px', fontWeight: 600 }}>
+              Spot hidden markups in 60 sec
+            </span>
+          </div>
+
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              padding: '20px 24px',
+              borderRadius: '18px',
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              border: '2px solid rgba(16, 185, 129, 0.45)',
+            }}
+          >
+            <span style={{ color: '#34d399', fontSize: '24px', fontWeight: 900 }}>
+              Free Shop + 2 Leads
+            </span>
+            <span style={{ color: '#cbd5e1', fontSize: '18px', fontWeight: 600 }}>
+              Mobile only + Free Counter QR
+            </span>
+          </div>
+
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              padding: '20px 24px',
+              borderRadius: '18px',
+              backgroundColor: 'rgba(15, 23, 42, 0.92)',
+              border: '2px solid rgba(251, 191, 36, 0.45)',
+            }}
+          >
+            <span style={{ color: '#fbbf24', fontSize: '24px', fontWeight: 900 }}>
+              15/85 UPI Escrow
+            </span>
+            <span style={{ color: '#cbd5e1', fontSize: '18px', fontWeight: 600 }}>
+              Pay 85% only on Delivery OTP
+            </span>
+          </div>
+        </div>
       </div>
     ),
     { ...size }

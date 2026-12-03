@@ -15,12 +15,13 @@ export default function VisitTracker() {
 
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref') || '';
+      const utmSource = params.get('utm_source') || '';
       const referrer = document.referrer || '';
 
       void fetch('/api/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: pathname, referrer, ref }),
+        body: JSON.stringify({ path: pathname, referrer, ref, utmSource }),
         keepalive: true,
       });
     } catch {
