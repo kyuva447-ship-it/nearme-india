@@ -776,12 +776,20 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     // Non-blocking SEO guide publishing
   }
 
+  const activeCitySlug = slugifyPart(city) || 'bengaluru';
   const indexNowBatch: string[] = [
     ...newlyCreatedShopUrls,
     ...(publishedGuideSlug ? [`/guides/${publishedGuideSlug}`, '/guides'] : []),
-    `/services/${slugifyPart(city) || 'bengaluru'}/${slugifyPart(category) || 'diagnostic-labs'}`,
-    '/shops',
+    `/services/${activeCitySlug}`,
+    `/services/${activeCitySlug}/${slugifyPart(category) || 'diagnostic-labs'}`,
     '/tools',
+    '/tools/free-bill-maker',
+    '/tools/gold-making-charges-calculator',
+    '/tools/gst-and-gstin-checker',
+    '/tools/hospital-bill-checker',
+    '/tools/car-service-cost-calculator',
+    '/tools/electricity-bill-calculator',
+    '/shops',
     '/card',
     '/claim',
     '/add-shop',

@@ -49,7 +49,6 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   alternates: {
-    canonical: siteUrl,
     types: {
       'application/rss+xml': `${siteUrl}/rss.xml`,
     },

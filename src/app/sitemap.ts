@@ -1,23 +1,24 @@
 import { MetadataRoute } from 'next';
 import { fetchSitemapShopEntries } from '@/lib/shopDirectory';
 import { fetchAllSeoGuides } from '@/lib/seoGuides';
+import { FREE_TOOLS } from '@/lib/freeToolsRegistry';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.nearme-india.org';
+  const stableToday = new Date();
+  stableToday.setUTCHours(0, 0, 0, 0);
 
   const coreRoutes: MetadataRoute.Sitemap = [
     '',
+    '/tools',
     '/search',
     '/shops',
-    '/tools',
     '/guides',
     '/card',
     '/claim',
-    '/dashboard',
     '/escrow',
-    '/login',
     '/pricing',
     '/leaderboard',
     '/edge',
@@ -28,10 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/refund-policy',
     '/shipping-policy',
     '/add-shop',
-    '/account',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: stableToday,
     changeFrequency: 'daily' as const,
     priority:
       route === ''
@@ -39,6 +39,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : ['/tools', '/search', '/shops', '/guides', '/card', '/claim', '/escrow', '/pricing'].includes(route)
           ? 0.95
           : 0.75,
+  }));
+
+  const toolRoutes: MetadataRoute.Sitemap = FREE_TOOLS.map((tool) => ({
+    url: `${baseUrl}/tools/${tool.slug}`,
+    lastModified: stableToday,
+    changeFrequency: 'weekly' as const,
+    priority: 0.95,
   }));
 
   const citiesAndPincodes = [
@@ -80,6 +87,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '600001',
   ];
 
+  const cityHubRoutes: MetadataRoute.Sitemap = citiesAndPincodes.map((city) => ({
+    url: `${baseUrl}/services/${city}`,
+    lastModified: stableToday,
+    changeFrequency: 'weekly' as const,
+    priority: 0.85,
+  }));
+
   const categories = [
     'plumber',
     'electrician',
@@ -108,9 +122,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const programmaticRoutes: MetadataRoute.Sitemap = citiesAndPincodes.flatMap((city) =>
     categories.map((category) => ({
       url: `${baseUrl}/services/${city}/${category}`,
-      lastModified: new Date(),
+      lastModified: stableToday,
       changeFrequency: 'weekly' as const,
-      priority: 0.75,
+      priority: 0.72,
     }))
   );
 
@@ -133,5 +147,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: shop.isClaimed ? 0.85 : 0.72,
   }));
 
-  return [...coreRoutes, ...guideRoutes, ...shopRoutes, ...programmaticRoutes];
+  return [
+    ...coreRoutes,
+    ...toolRoutes,
+    ...cityHubRoutes,
+    ...guideRoutes,
+    ...shopRoutes,
+    ...programmaticRoutes,
+  ];
 }

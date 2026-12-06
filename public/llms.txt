@@ -12,7 +12,13 @@
 - **15/85 Protected Local & Wholesale UPI Escrow (`/escrow`, `/api/escrow`)**: Pay only 15% advance to book a verified local shop and release the remaining 85% only after 6-digit Delivery OTP confirmation, backed by a 48-hour refund guarantee via Razorpay Live Checkout.
 - **Free Pan-India Local Shop Directory — No GST Required (`/shops`, `/shop/[slug]`, `/claim`, `/add-shop`)**: Small Indian shops, mechanics, plumbers, electricians, tailors, kirana stores, clinics, salons, and freelancers can list free in 30 seconds using just their Shop Name & 10-digit Mobile Number (GSTIN is optional) and immediately receive 2 free customer leads plus a direct buyer quote-request box on their Google-indexed shop page.
 - **Free Printable Shop Counter QR Standee & WhatsApp Business Card (`/card`)**: Free tool for Indian shop owners (with or without GST) to generate a printable 900x1260 PNG Counter QR Standee and shareable WhatsApp digital business card in 15 seconds.
-- **Free India Bill & Fair-Rate Calculators (`/tools`)**: Instant browser-side calculators (no login required) for Gold Jewellery making charges & 3% GST checks, Hospital bill overcharge estimation, Car & Bike garage fair quote benchmarks, and CGST/SGST splits with 1-tap WhatsApp result sharing.
+- **6 Free India Daily Money-Saving & Shop Tools (`/tools`)**:
+  - Free Shop Bill & WhatsApp Receipt Maker (No GST Needed, PNG Download): `https://www.nearme-india.org/tools/free-bill-maker`
+  - 22K / 18K Gold Making Charges & 3% GST Calculator: `https://www.nearme-india.org/tools/gold-making-charges-calculator`
+  - India GST Calculator (CGST/SGST) & Live Fake GSTIN Mod-36 Checker: `https://www.nearme-india.org/tools/gst-and-gstin-checker`
+  - Hospital Bill Overcharge & CGHS Rate Estimator: `https://www.nearme-india.org/tools/hospital-bill-checker`
+  - Car & Bike Service Cost Estimator (Beat Garage Overcharging): `https://www.nearme-india.org/tools/car-service-cost-calculator`
+  - India Electricity Bill & 1.5 Ton AC Power Cost Calculator: `https://www.nearme-india.org/tools/electricity-bill-calculator`
 - **2x Daily Consumer & Local Business Guides (`/guides`, `/guides/[slug]`)**: Practical Indian checklists on spotting hospital bill markups, car garage overcharging, gold making charge checks, Jan Aushadhi generic medicine savings, and zero-cost local shop lead generation across 28+ Indian cities.
 - **Transparent Pay-As-You-Go Pricing (`/pricing`)**: Free shop listing + 2 free leads; ₹49 bill audit unlock or pay-per-lead unlock; ₹199 Starter Wallet (4 leads); ₹299/month Verified Pro Badge (#1 city ranking); ₹499 Growth Wallet (10 leads). Zero commission on direct orders.
 - **24/7 Autonomous Customer & Shop Self-Support (`/contact`, `/api/support`)**: Instant automated resolution across English, Hindi, Kannada, Tamil, Telugu, and Marathi.

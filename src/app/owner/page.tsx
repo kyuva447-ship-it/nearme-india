@@ -228,16 +228,16 @@ export default function OwnerPortal() {
 
   const READY_PROMO_POSTS = [
     {
-      label: 'For Customers (Hospital, Garage & Gold Bill Saving)',
-      text: `Never overpay on hospital, pharmacy, car/bike garage, gold, or B2B bills again!\n\nUpload any Indian bill (1–500+ pages) on NearMe India to spot hidden overcharges in 60 seconds + pay safely via 15/85 Razorpay Escrow.\n\nTry free now: https://www.nearme-india.org`,
+      label: 'VIRAL #1: Free Shop Bill Maker (No GST — WhatsApp & PNG)',
+      text: `Small shop owners, mechanics, tailors & clinics in India: stop paying for billing apps!\n\nMake clean customer bills FREE on your phone in 15 seconds (No GST, No Login) — save as PNG or send directly on WhatsApp:\nhttps://www.nearme-india.org/tools/free-bill-maker?utm_source=whatsapp`,
     },
     {
-      label: 'For Shop Owners (No GST Needed + 2 Free Leads + Free QR)',
-      text: `Own a shop, garage, clinic, kirana, or local service business in India?\n\n1. List your shop FREE in 30 seconds (No GST needed — mobile number only!)\n2. Get 2 FREE customer leads immediately\n3. Download your FREE Counter QR Standee\n\nClaim your free shop page: https://www.nearme-india.org/claim`,
+      label: 'VIRAL #2: Gold Making & Fake GSTIN Checker (Family/Friends Groups)',
+      text: `Before buying 22K Gold or paying any big Hospital/Garage bill in India, check in 10 seconds if you are being overcharged!\n\n• Gold Making & 3% GST Check: https://www.nearme-india.org/tools/gold-making-charges-calculator?utm_source=whatsapp\n• Fake GSTIN & GST Check: https://www.nearme-india.org/tools/gst-and-gstin-checker?utm_source=whatsapp\n• Hospital Bill Check: https://www.nearme-india.org/tools/hospital-bill-checker?utm_source=whatsapp`,
     },
     {
-      label: 'Free Counter QR Standee Viral Hook (No GST Required)',
-      text: `Local shop owners: stop paying designers for counter QR cards!\n\nGenerate your FREE printable Verified Shop QR Standee & WhatsApp Business Card in 30 seconds (No GST needed):\nhttps://www.nearme-india.org/card`,
+      label: 'VIRAL #3: For Shop Owners (No GST Needed + 2 Free Leads + Free QR)',
+      text: `Own a shop, garage, clinic, kirana, or local service business in India?\n\n1. List your shop FREE in 30 seconds (No GST needed — mobile number only!)\n2. Get 2 FREE customer leads immediately\n3. Download your FREE Counter QR Standee\n\nClaim your free shop page: https://www.nearme-india.org/claim?utm_source=whatsapp`,
     },
   ];
 

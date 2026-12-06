@@ -3,18 +3,19 @@ import Link from 'next/link';
 import { Calculator, ArrowRight, ShieldCheck } from 'lucide-react';
 import FreeCalculatorsSuite from '@/components/FreeCalculatorsSuite';
 import ViralShareBar from '@/components/ViralShareBar';
+import { FREE_TOOLS } from '@/lib/freeToolsRegistry';
 
 const canonical = 'https://www.nearme-india.org/tools';
 
 export const metadata: Metadata = {
-  title: 'Free India Bill Checkers — Gold Making, Hospital, Garage & GST Calculator',
+  title: '6 Free India Bill Tools — Shop Bill Maker, Gold Making, GST/GSTIN, Hospital & AC Calculator',
   description:
-    'Free instant Indian calculators to check gold jewellery making charges, estimate hospital bill overcharges, compare car/bike garage quotes, and calculate CGST/SGST before paying.',
+    'Free instant Indian utilities: No-GST Shop Bill Maker, 22K Gold Making Charges & 3% GST Calculator, Fake GSTIN Verifier, Hospital Overcharge Estimator, Car Garage Checker & Electricity Bill Calculator.',
   alternates: { canonical },
   openGraph: {
-    title: 'Free India Bill & Fair-Rate Calculators | NearMe India',
+    title: '6 Free India Bill & Fair-Rate Tools | NearMe India',
     description:
-      'Spot gold making overcharges, hospital bill markups, garage quote inflation, and GST errors in seconds — 100% free with no login.',
+      'Make free WhatsApp shop bills (No GST), check gold making charges, verify fake GSTINs, estimate hospital & garage overcharges, and calculate electricity bills — 100% free.',
     url: canonical,
     siteName: 'NearMe India',
     type: 'website',
@@ -25,40 +26,29 @@ export default function FreeToolsPage() {
   const jsonLd = [
     {
       '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'NearMe India Free Daily Money-Saving & Shop Tools',
+      itemListElement: FREE_TOOLS.map((tool, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: tool.title,
+        url: `https://www.nearme-india.org/tools/${tool.slug}`,
+      })),
+    },
+    {
+      '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'NearMe India Free Bill & Fair-Rate Calculators',
+      name: 'NearMe India Free Bill & Fair-Rate Tools',
       url: canonical,
       applicationCategory: 'FinanceApplication',
       operatingSystem: 'All',
       description:
-        'Free Indian utility suite to check gold jewellery making charges, hospital bill overcharges, car/bike garage service estimates, and CGST/SGST.',
+        'Free Indian utility suite: Shop Bill Maker (No GST), Gold Making Charges Calculator, Fake GSTIN Verifier, Hospital Bill Overcharge Estimator, Car Garage Quote Checker & Electricity Bill Calculator.',
       offers: {
         '@type': 'Offer',
         price: '0',
         priceCurrency: 'INR',
       },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'What is a fair gold making charge percentage in India?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'For standard machine-made 22K gold jewellery in India, fair making charges range between 8% and 12%. Charges above 14%–20% can usually be negotiated down significantly.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How can I check if my Indian hospital or car garage bill is overcharged?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Use our free calculators on nearme-india.org/tools for an instant estimate, or upload your actual 1–500+ page bill PDF or photos on nearme-india.org/#auditor for a line-by-line overcharge audit.',
-          },
-        },
-      ],
     },
   ];
 
@@ -71,23 +61,50 @@ export default function FreeToolsPage() {
       <main className="max-w-6xl mx-auto space-y-8">
         <section className="text-center max-w-3xl mx-auto space-y-3">
           <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-400 flex items-center justify-center gap-1.5">
-            <Calculator className="w-4 h-4" /> 100% Free Indian Money-Saving Tools
+            <Calculator className="w-4 h-4" /> 6 Free Indian Money-Saving &amp; Shop Tools
           </p>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
-            Check Fair Prices Before You Pay Any Indian Bill
+            Check Fair Prices, Verify GSTINs &amp; Make Free WhatsApp Shop Bills
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Instantly check Gold Jewellery making charges, Hospital bill overcharges, Car/Bike garage estimates, and CGST/SGST splits — zero login required.
+            100% free browser tools built for India — zero login, zero ads, instant WhatsApp sharing.
           </p>
         </section>
 
-        <FreeCalculatorsSuite />
+        <FreeCalculatorsSuite initialTab="billmaker" />
+
+        {/* Dedicated SEO Landing Pages Directory for Google Crawl & Direct Sharing */}
+        <section className="space-y-3">
+          <h2 className="text-base sm:text-lg font-black text-white">
+            Direct Tool Links (Bookmark or Share Any Individual Tool)
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {FREE_TOOLS.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={`/tools/${tool.slug}`}
+                className="bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 flex flex-col justify-between gap-2 transition-all"
+              >
+                <div className="space-y-1">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                    {tool.badge}
+                  </p>
+                  <h3 className="text-sm font-black text-white">{tool.title}</h3>
+                  <p className="text-xs text-slate-400 line-clamp-2">{tool.description}</p>
+                </div>
+                <span className="text-xs font-bold text-cyan-300 flex items-center gap-1 pt-1">
+                  Open Dedicated Tool <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <ViralShareBar
-          title="Free India Bill & Fair-Rate Calculators (Gold, Hospital, Garage & GST) — NearMe India"
+          title="6 Free India Bill Tools — Shop Bill Maker, Gold Making, GST/GSTIN, Hospital & AC Calculator"
           url={canonical}
-          summary="Check if you are being overcharged on gold making charges, hospital bills, car service quotes, or GST in 10 seconds — 100% free."
-          heading="Help Friends & Family Save Money — Share This Free Tool"
+          summary="Make free WhatsApp shop bills (no GST), check 22K gold making charges, verify fake GSTINs, check hospital/garage bills, and calculate AC power cost — 100% free."
+          heading="Help Friends, Family & Shopkeepers Save Money — Share This Free Suite"
         />
 
         <section className="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
