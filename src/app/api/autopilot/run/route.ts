@@ -783,6 +783,7 @@ Business Name | 10-digit Indian phone or NONE | Public business email or NONE | 
     `/services/${activeCitySlug}`,
     `/services/${activeCitySlug}/${slugifyPart(category) || 'diagnostic-labs'}`,
     '/tools',
+    '/feed',
     '/tools/free-bill-maker',
     '/tools/gold-making-charges-calculator',
     '/tools/gst-and-gstin-checker',

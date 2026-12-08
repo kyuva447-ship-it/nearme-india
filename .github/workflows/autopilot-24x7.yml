@@ -113,11 +113,30 @@ jobs:
           cat /tmp/reel_resp.json
           echo ""
 
+      - name: Trigger 8-Department AI Company Executive Boardroom (Newsroom + WebSub + Email Sales)
+        if: always()
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET not set — skipping AI Company Boardroom ping."
+            exit 0
+          fi
+
+          CO_CODE=$(curl -sS -o /tmp/company_resp.json -w "%{http_code}" \
+            --max-time 65 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://www.nearme-india.org/api/company/boardroom")
+
+          echo "AI Company Boardroom HTTP Status: ${CO_CODE}"
+          cat /tmp/company_resp.json
+          echo ""
+
       - name: 24/7 Live Site Uptime, Security & Funnel Watchdog
         if: always()
         run: |
           FAIL=0
-          for path in "/" "/tools" "/tools/free-bill-maker" "/tools/gold-making-charges-calculator" "/tools/gst-and-gstin-checker" "/services/hyderabad" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/llms.txt" "/api/verify" "/api/instagram/card/health-check"; do
+          for path in "/" "/tools" "/tools/free-bill-maker" "/tools/gold-making-charges-calculator" "/tools/gst-and-gstin-checker" "/news" "/feed" "/instagram-feed.xml" "/services/hyderabad" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/rss.xml" "/llms.txt" "/api/verify" "/api/instagram/card/health-check"; do
             CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${path}")
             echo "WATCHDOG ${path} -> HTTP ${CODE}"
             if [ "$CODE" != "200" ]; then
@@ -136,7 +155,7 @@ jobs:
           fi
 
           # Verify protected APIs stay locked (401)
-          for sec_path in "/api/merchant/node" "/api/instagram/autopilot"; do
+          for sec_path in "/api/merchant/node" "/api/instagram/autopilot" "/api/company/boardroom"; do
             SEC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://www.nearme-india.org${sec_path}")
             echo "SECURITY ${sec_path} -> HTTP ${SEC_CODE} (expect 401)"
             if [ "$SEC_CODE" != "401" ]; then
@@ -148,4 +167,4 @@ jobs:
             echo "Watchdog detected ${FAIL} unhealthy live check(s)!"
             exit 1
           fi
-          echo "All live pages, free tools, Instagram card renderer, shop profile, and security checks passed every-hour verification."
+          echo "All live pages, AI Newsroom, Visual Feed, free tools, Instagram card renderer, shop profile, and security checks passed every-hour verification."

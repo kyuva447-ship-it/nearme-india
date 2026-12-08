@@ -3,6 +3,9 @@
 > Canonical URL: https://www.nearme-india.org
 > Sitemap: https://www.nearme-india.org/sitemap.xml
 > RSS Feed: https://www.nearme-india.org/rss.xml
+> Visual Cards & MP4 Reels Feed: https://www.nearme-india.org/feed
+> Media RSS Feed: https://www.nearme-india.org/instagram-feed.xml
+> Daily Indian Consumer Alerts Newsroom: https://www.nearme-india.org/news
 > Consumer & Business Guides: https://www.nearme-india.org/guides
 > Official Instagram: https://www.instagram.com/nearme_india/
 > Support Desk: 24/7 Autonomous Self-Support AI Concierge (EN, HI, KN, TA, TE, MR)
@@ -19,6 +22,8 @@
   - Hospital Bill Overcharge & CGHS Rate Estimator: `https://www.nearme-india.org/tools/hospital-bill-checker`
   - Car & Bike Service Cost Estimator (Beat Garage Overcharging): `https://www.nearme-india.org/tools/car-service-cost-calculator`
   - India Electricity Bill & 1.5 Ton AC Power Cost Calculator: `https://www.nearme-india.org/tools/electricity-bill-calculator`
+- **2x Daily Indian Fair-Price Consumer Alerts Newsroom (`/news`)**: Auto-published city-level advisories on 22K gold making charges, private hospital billing items, fake 15-digit GSTIN alerts, garage service pricing, electricity slabs, and zero-GST small shop growth.
+- **Daily Visual Cards & Vertical MP4 Reels Feed (`/feed`, `/instagram-feed.xml`)**: Shareable 1080×1350 fair-price carousel posters and 15-second vertical 1080×1920 H.264 MP4 Reels generated automatically every day for Indian consumers and local shops.
 - **2x Daily Consumer & Local Business Guides (`/guides`, `/guides/[slug]`)**: Practical Indian checklists on spotting hospital bill markups, car garage overcharging, gold making charge checks, Jan Aushadhi generic medicine savings, and zero-cost local shop lead generation across 28+ Indian cities.
 - **Transparent Pay-As-You-Go Pricing (`/pricing`)**: Free shop listing + 2 free leads; ₹49 bill audit unlock or pay-per-lead unlock; ₹199 Starter Wallet (4 leads); ₹299/month Verified Pro Badge (#1 city ranking); ₹499 Growth Wallet (10 leads). Zero commission on direct orders.
 - **24/7 Autonomous Customer & Shop Self-Support (`/contact`, `/api/support`)**: Instant automated resolution across English, Hindi, Kannada, Tamil, Telugu, and Marathi.

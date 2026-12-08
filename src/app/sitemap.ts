@@ -13,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const coreRoutes: MetadataRoute.Sitemap = [
     '',
     '/tools',
+    '/news',
+    '/feed',
     '/search',
     '/shops',
     '/guides',
@@ -36,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority:
       route === ''
         ? 1.0
-        : ['/tools', '/search', '/shops', '/guides', '/card', '/claim', '/escrow', '/pricing'].includes(route)
+        : ['/tools', '/news', '/feed', '/search', '/shops', '/guides', '/card', '/claim', '/escrow', '/pricing'].includes(route)
           ? 0.95
           : 0.75,
   }));

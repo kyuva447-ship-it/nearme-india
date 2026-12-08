@@ -19,6 +19,7 @@ import {
   isInstagramGraphConfigured,
   loadInstagramAgentState,
 } from '@/lib/instagramAgent';
+import { loadBoardroomState } from '@/lib/aiCompanyEngine';
 
 async function buildLiveOwnerPayload() {
   const snapshot = getAutonomousTelemetrySnapshot();
@@ -180,7 +181,10 @@ async function buildLiveOwnerPayload() {
     }
   }
 
-  const instagramAgent = await loadInstagramAgentState();
+  const [instagramAgent, companyBoardroom] = await Promise.all([
+    loadInstagramAgentState(),
+    loadBoardroomState(),
+  ]);
 
   return {
     ...snapshot,
@@ -192,6 +196,7 @@ async function buildLiveOwnerPayload() {
     trafficStats,
     instagramAgent,
     instagramConnected: isInstagramGraphConfigured(),
+    companyBoardroom,
     totalMerchants: harvestedSuppliers.length,
     activeEscrows: escrowLedger.length,
     totalAuditsRun: auditLedger.length,
@@ -299,6 +304,9 @@ export async function POST(req: Request) {
       ]);
       const urls = [
         '/',
+        '/tools',
+        '/news',
+        '/feed',
         '/shops',
         '/guides',
         '/card',

@@ -827,6 +827,8 @@ export default function HomeClient() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/tools" className="text-emerald-300 hover:text-emerald-200 font-semibold">Free Tools</Link>
             <Link href="/tools/free-bill-maker" className="text-cyan-300 hover:text-cyan-200 font-semibold">Free Bill Maker</Link>
+            <Link href="/news" className="text-amber-300 hover:text-amber-200 font-semibold">Consumer Alerts</Link>
+            <Link href="/feed" className="text-fuchsia-300 hover:text-fuchsia-200 font-semibold">Visual Feed</Link>
             <Link href="/shops" className="text-cyan-300 hover:text-cyan-200 font-semibold">Live Shops Directory</Link>
             <Link href="/guides" className="text-emerald-300 hover:text-emerald-200 font-semibold">Bill &amp; Business Guides</Link>
             <Link href="/card" className="text-amber-300 hover:text-amber-200 font-semibold">Free Shop QR Card</Link>

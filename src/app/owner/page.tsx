@@ -27,7 +27,9 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/Toast';
 import InstagramAgentPanel from '@/components/InstagramAgentPanel';
+import AICompanyBoardroomPanel from '@/components/AICompanyBoardroomPanel';
 import type { InstagramAgentState } from '@/lib/instagramAgent';
+import type { AICompanyBoardroomState } from '@/lib/aiCompanyEngine';
 
 interface OwnerMetrics {
   today_revenue_inr: number;
@@ -95,6 +97,7 @@ interface OwnerSnapshot {
   trafficStats?: TrafficStats;
   instagramAgent?: InstagramAgentState;
   instagramConnected?: boolean;
+  companyBoardroom?: AICompanyBoardroomState;
 }
 
 export default function OwnerPortal() {
@@ -488,6 +491,15 @@ export default function OwnerPortal() {
             </section>
           );
         })()}
+
+        {/* 24/7 Autonomous AI Company Executive Boardroom (All 8 Departments) */}
+        <AICompanyBoardroomPanel
+          password={password}
+          initialState={snapshot?.companyBoardroom || null}
+          onRefreshOwner={async () => {
+            await fetchSnapshot(password);
+          }}
+        />
 
         {/* Live Money KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">

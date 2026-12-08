@@ -17,6 +17,8 @@ import {
   Loader2,
   ChevronDown,
   MessageSquare,
+  Share2,
+  Rss,
 } from 'lucide-react';
 import type { InstagramAgentState, InstagramPostRecord } from '@/lib/instagramAgent';
 import { useToast } from '@/components/Toast';
@@ -85,6 +87,54 @@ export default function InstagramAgentPanel({
       toast(`Copied ${label}!`, 'success');
     } catch {
       toast('Clipboard unavailable', 'error');
+    }
+  };
+
+  const handleNativeMobileShare = async (post: InstagramPostRecord) => {
+    const fullCaption = `${post.caption}\n\n${post.hashtags}`;
+    try {
+      await navigator.clipboard.writeText(fullCaption);
+    } catch {
+      // Ignore clipboard failure
+    }
+
+    setBusy(`share-${post.id}`);
+    try {
+      const imgUrl = `/api/instagram/card/${encodeURIComponent(post.id)}?slide=1`;
+      const res = await fetch(imgUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `nearme-india-${post.id}.png`, { type: 'image/png' });
+
+      if (
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          title: post.slides[0]?.headline || 'NearMe India',
+          text: fullCaption,
+          files: [file],
+        });
+        toast('Shared image! Caption is also copied — just paste & post!', 'success');
+        return;
+      }
+
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({
+          title: post.slides[0]?.headline || 'NearMe India',
+          text: fullCaption,
+          url: `https://www.nearme-india.org/feed#${encodeURIComponent(post.id)}`,
+        });
+        toast('Shared! Caption copied to clipboard.', 'success');
+        return;
+      }
+
+      toast('Caption copied! Tap Download Slide 1–3 to post on Instagram.', 'info');
+    } catch {
+      toast('Caption copied! You can also download the slides below.', 'info');
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -368,23 +418,38 @@ export default function InstagramAgentPanel({
                       })}
                     </div>
 
-                    <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs font-bold text-fuchsia-300">
                           Ready Instagram Caption + Hashtags
                         </p>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            copyText(
-                              'Caption & Hashtags',
-                              `${selectedPost.caption}\n\n${selectedPost.hashtags}`
-                            )
-                          }
-                          className="px-3 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-black flex items-center gap-1"
-                        >
-                          <Copy className="w-3 h-3" /> Copy Full Caption
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={busy !== null}
+                            onClick={() => handleNativeMobileShare(selectedPost)}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black flex items-center gap-1 disabled:opacity-50"
+                          >
+                            {busy === `share-${selectedPost.id}` ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Share2 className="w-3 h-3" />
+                            )}
+                            1-Tap Share to Instagram / WhatsApp
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              copyText(
+                                'Caption & Hashtags',
+                                `${selectedPost.caption}\n\n${selectedPost.hashtags}`
+                              )
+                            }
+                            className="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-black flex items-center gap-1"
+                          >
+                            <Copy className="w-3 h-3" /> Copy Full Caption
+                          </button>
+                        </div>
                       </div>
                       <p className="text-xs text-slate-200 whitespace-pre-line leading-relaxed">
                         {selectedPost.caption}
@@ -518,17 +583,18 @@ export default function InstagramAgentPanel({
           </div>
         )}
 
-        {/* Simple One-Time Setup Guide for 100% Hands-Free Auto-Posting */}
+        {/* Super Easy No-Coding Auto-Post Options */}
         <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
           <button
             type="button"
             onClick={() => setShowSetupGuide((prev) => !prev)}
             className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-200 hover:bg-slate-900/70"
           >
-            <span>
+            <span className="flex items-center gap-2">
+              <Rss className="w-4 h-4 text-emerald-400" />
               {isConnected
-                ? '✓ Meta Instagram Graph API Connected — 24/7 Hands-Free Auto-Posting Enabled'
-                : 'Turn On 100% Hands-Free Auto-Posting to @nearme_india (One-Time Free Meta Setup)'}
+                ? '✓ Direct Auto-Posting Connected to @nearme_india + Public RSS Feed Active'
+                : 'Easy Way to Auto-Post to @nearme_india (NO Coding / NO Facebook Developers!)'}
             </span>
             <ChevronDown
               className={`w-4 h-4 text-fuchsia-400 transition-transform ${
@@ -537,24 +603,54 @@ export default function InstagramAgentPanel({
             />
           </button>
           {showSetupGuide && (
-            <div className="px-4 pb-4 pt-1 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
-              <p>
-                Instagram requires Meta&apos;s official free API token so our AI Agent can post and reply to comments on <strong className="text-white">@nearme_india</strong> automatically without your password:
+            <div className="px-4 pb-4 pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-3 leading-relaxed">
+              <div className="bg-emerald-950/35 border border-emerald-500/35 rounded-xl p-3 space-y-2">
+                <p className="font-black text-emerald-300">
+                  Easiest 100% Automatic Method (Zero Coding — Takes 2 Minutes on Phone):
+                </p>
+                <p>
+                  Your AI already publishes every daily graphic, caption &amp; video into this live Auto-Post RSS link:
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 text-[11px] font-mono break-all">
+                    https://www.nearme-india.org/instagram-feed.xml
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(
+                        'Instagram Auto-Post RSS URL',
+                        'https://www.nearme-india.org/instagram-feed.xml'
+                      )
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black flex items-center gap-1"
+                  >
+                    <Copy className="w-3 h-3" /> Copy RSS Link
+                  </button>
+                  <a
+                    href="/feed"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold flex items-center gap-1"
+                  >
+                    View Live Public Feed <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <ol className="list-decimal list-inside space-y-1 text-slate-200 pt-1">
+                  <li>
+                    Open any free auto-poster like <strong className="text-white">Make.com</strong>, <strong className="text-white">IFTTT</strong>, or <strong className="text-white">dlvr.it</strong> on your phone.
+                  </li>
+                  <li>
+                    Connect <strong className="text-white">@nearme_india</strong> with normal <strong className="text-emerald-300">&quot;Log in with Instagram&quot;</strong> (no coding, no developer tokens).
+                  </li>
+                  <li>
+                    Paste the RSS link above (<strong className="text-cyan-300">nearme-india.org/instagram-feed.xml</strong>) as the source — it will auto-post to Instagram, Facebook &amp; X every day automatically!
+                  </li>
+                </ol>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Bonus: Every AI post also publishes automatically to <strong className="text-slate-200">nearme-india.org/feed</strong> for Google Images &amp; Google Discover — zero setup needed.
               </p>
-              <ol className="list-decimal list-inside space-y-1 text-slate-300">
-                <li>
-                  In the Instagram app, switch <strong className="text-white">@nearme_india</strong> to a free <strong className="text-white">Professional → Business Account</strong> and link it to a free Facebook Page.
-                </li>
-                <li>
-                  Go to <strong className="text-cyan-300">developers.facebook.com</strong> → Create App (Business) → Add <strong className="text-white">Instagram Graph API</strong> → Generate a Permanent System User Token with <code className="text-emerald-300">instagram_content_publish</code> &amp; <code className="text-emerald-300">instagram_manage_comments</code>.
-                </li>
-                <li>
-                  In <strong className="text-white">Vercel → Project Settings → Environment Variables</strong>, add just 2 variables: <code className="text-amber-300">INSTAGRAM_ACCESS_TOKEN</code> and <code className="text-amber-300">INSTAGRAM_BUSINESS_ACCOUNT_ID</code>, then Redeploy.
-                </li>
-                <li>
-                  Done forever! Our 24/7 GitHub Actions autopilot will automatically design, post 3-slide Carousels 2x/day at Indian peak hours, and reply to every comment on <strong className="text-white">@nearme_india</strong>.
-                </li>
-              </ol>
             </div>
           )}
         </div>

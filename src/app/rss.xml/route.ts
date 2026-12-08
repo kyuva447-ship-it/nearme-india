@@ -1,5 +1,6 @@
 import { fetchAllSeoGuides } from '@/lib/seoGuides';
 import { fetchPublicShops } from '@/lib/shopDirectory';
+import { loadNewsroomBulletins } from '@/lib/aiCompanyEngine';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,10 +15,20 @@ function escapeXml(value: string): string {
 
 export async function GET() {
   const baseUrl = 'https://www.nearme-india.org';
-  const [guides, shops] = await Promise.all([
+  const [bulletins, guides, shops] = await Promise.all([
+    loadNewsroomBulletins(),
     fetchAllSeoGuides(),
     fetchPublicShops(35),
   ]);
+
+  const newsItems = bulletins.slice(0, 15).map((b) => ({
+    title: `${b.headline} (${b.cityFocus})`,
+    link: `${baseUrl}/news#${encodeURIComponent(b.slug)}`,
+    description: `${b.summary} Key tips: ${b.keyTakeaways.join(' • ')}`,
+    pubDate: new Date(b.publishedAt).toUTCString(),
+    guid: `${baseUrl}/news#${encodeURIComponent(b.slug)}`,
+    category: b.category,
+  }));
 
   const guideItems = guides.slice(0, 25).map((g) => ({
     title: g.title,
@@ -37,16 +48,17 @@ export async function GET() {
     category: s.category,
   }));
 
-  const allItems = [...guideItems, ...shopItems];
+  const allItems = [...newsItems, ...guideItems, ...shopItems];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>NearMe India — Bill-Saving Guides &amp; Verified Local Shops</title>
+    <title>NearMe India — Consumer Alerts, Bill-Saving Guides &amp; Verified Local Shops</title>
     <link>${baseUrl}</link>
-    <description>Daily-updated Indian bill-audit checklists, CGHS/NPPA rate guides, 15/85 Razorpay Escrow tips, and newly indexed local businesses across India.</description>
+    <description>2x daily Indian Fair-Price Consumer Alerts, bill-audit checklists, CGHS/NPPA rate guides, 15/85 Razorpay Escrow tips, and newly indexed local businesses across India.</description>
     <language>en-IN</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
     ${allItems
       .map(
         (item) => `<item>
