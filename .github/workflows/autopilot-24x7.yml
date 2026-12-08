@@ -9,7 +9,7 @@ on:
 jobs:
   run-autopilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Trigger NearMe India Autopilot Pipeline
         env:
@@ -34,11 +34,90 @@ jobs:
             exit 1
           fi
 
+      - name: Trigger Autonomous @nearme_india Instagram AI Agent (2x Daily Carousels + Hourly Comment Replies)
+        id: ig_agent
+        if: always()
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET not set — skipping Instagram AI Agent ping."
+            exit 0
+          fi
+
+          IG_CODE=$(curl -sS -o /tmp/ig_resp.json -w "%{http_code}" \
+            --max-time 65 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://www.nearme-india.org/api/instagram/autopilot")
+
+          echo "Instagram Agent HTTP Status: ${IG_CODE}"
+          cat /tmp/ig_resp.json
+          echo ""
+
+          LATEST_ID=$(python3 -c "import json; d=json.load(open('/tmp/ig_resp.json')); print(d.get('latestPostId') or '')" 2>/dev/null || echo "")
+          echo "latest_post_id=${LATEST_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Auto-Render & Publish Daily 15s Vertical MP4 Video Reel (₹0 via FFmpeg)
+        if: always() && steps.ig_agent.outputs.latest_post_id != ''
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          POST_ID: ${{ steps.ig_agent.outputs.latest_post_id }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            exit 0
+          fi
+
+          # Run daily at Indian evening Reels prime time (~7:30 PM IST = 14:00 UTC) or whenever manually triggered
+          UTC_HOUR=$(date -u +%H)
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ "$UTC_HOUR" != "14" ]; then
+            echo "Skipping Reel MP4 render outside 7:30 PM IST daily prime-time slot (UTC hour=${UTC_HOUR})."
+            exit 0
+          fi
+
+          echo "Rendering 15s vertical 1080x1920 MP4 Reel for campaign ${POST_ID}..."
+          mkdir -p /tmp/reel
+          for s in 1 2 3; do
+            curl -sfL --max-time 30 \
+              "https://www.nearme-india.org/api/instagram/card/${POST_ID}?slide=${s}" \
+              -o "/tmp/reel/slide_${s}.png"
+          done
+
+          # Build crisp 15-second vertical 9:16 H.264 MP4 (5s per slide + gentle ambient harmonic chime audio track)
+          ffmpeg -y \
+            -loop 1 -t 5 -i /tmp/reel/slide_1.png \
+            -loop 1 -t 5 -i /tmp/reel/slide_2.png \
+            -loop 1 -t 5 -i /tmp/reel/slide_3.png \
+            -f lavfi -t 15 -i "aevalsrc=0.04*sin(2*PI*220*t)+0.03*sin(2*PI*330*t)+0.02*sin(2*PI*440*t):s=44100:c=stereo" \
+            -filter_complex "\
+              [0:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=#020617,setsar=1,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4[v0]; \
+              [1:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=#020617,setsar=1,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4[v1]; \
+              [2:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=#020617,setsar=1,fade=t=in:st=0:d=0.4,fade=t=out:st=4.6:d=0.4[v2]; \
+              [v0][v1][v2]concat=n=3:v=1:a=0,format=yuv420p[vout]" \
+            -map "[vout]" -map 3:a \
+            -c:v libx264 -preset fast -crf 24 -r 30 -movflags +faststart \
+            -c:a aac -b:a 96k -shortest \
+            /tmp/reel/final_reel.mp4
+
+          ls -lh /tmp/reel/final_reel.mp4
+
+          REEL_CODE=$(curl -sS -o /tmp/reel_resp.json -w "%{http_code}" \
+            --max-time 95 \
+            -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: video/mp4" \
+            --data-binary "@/tmp/reel/final_reel.mp4" \
+            "https://www.nearme-india.org/api/instagram/reel-publish?postId=${POST_ID}")
+
+          echo "Reel Publish HTTP Status: ${REEL_CODE}"
+          cat /tmp/reel_resp.json
+          echo ""
+
       - name: 24/7 Live Site Uptime, Security & Funnel Watchdog
         if: always()
         run: |
           FAIL=0
-          for path in "/" "/tools" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/llms.txt" "/api/verify"; do
+          for path in "/" "/tools" "/tools/free-bill-maker" "/tools/gold-making-charges-calculator" "/tools/gst-and-gstin-checker" "/services/hyderabad" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/llms.txt" "/api/verify" "/api/instagram/card/health-check"; do
             CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${path}")
             echo "WATCHDOG ${path} -> HTTP ${CODE}"
             if [ "$CODE" != "200" ]; then
@@ -56,15 +135,17 @@ jobs:
             fi
           fi
 
-          # Verify protected merchant API stays locked (401)
-          SEC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://www.nearme-india.org/api/merchant/node")
-          echo "SECURITY /api/merchant/node -> HTTP ${SEC_CODE} (expect 401)"
-          if [ "$SEC_CODE" != "401" ]; then
-            FAIL=$((FAIL+1))
-          fi
+          # Verify protected APIs stay locked (401)
+          for sec_path in "/api/merchant/node" "/api/instagram/autopilot"; do
+            SEC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://www.nearme-india.org${sec_path}")
+            echo "SECURITY ${sec_path} -> HTTP ${SEC_CODE} (expect 401)"
+            if [ "$SEC_CODE" != "401" ]; then
+              FAIL=$((FAIL+1))
+            fi
+          done
 
           if [ "$FAIL" -gt 0 ]; then
             echo "Watchdog detected ${FAIL} unhealthy live check(s)!"
             exit 1
           fi
-          echo "All live pages, shop profile, and security checks passed every-hour verification."
+          echo "All live pages, free tools, Instagram card renderer, shop profile, and security checks passed every-hour verification."

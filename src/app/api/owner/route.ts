@@ -15,6 +15,10 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { submitUrlsToIndexNow } from '@/lib/indexNow';
 import { fetchAllSeoGuides } from '@/lib/seoGuides';
 import { fetchSitemapShopEntries } from '@/lib/shopDirectory';
+import {
+  isInstagramGraphConfigured,
+  loadInstagramAgentState,
+} from '@/lib/instagramAgent';
 
 async function buildLiveOwnerPayload() {
   const snapshot = getAutonomousTelemetrySnapshot();
@@ -176,6 +180,8 @@ async function buildLiveOwnerPayload() {
     }
   }
 
+  const instagramAgent = await loadInstagramAgentState();
+
   return {
     ...snapshot,
     agentsPaused,
@@ -184,6 +190,8 @@ async function buildLiveOwnerPayload() {
     outreachLeads,
     selfMarketing,
     trafficStats,
+    instagramAgent,
+    instagramConnected: isInstagramGraphConfigured(),
     totalMerchants: harvestedSuppliers.length,
     activeEscrows: escrowLedger.length,
     totalAuditsRun: auditLedger.length,

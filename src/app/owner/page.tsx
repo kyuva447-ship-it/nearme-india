@@ -26,6 +26,8 @@ import {
   Rss,
 } from 'lucide-react';
 import { useToast } from '@/components/Toast';
+import InstagramAgentPanel from '@/components/InstagramAgentPanel';
+import type { InstagramAgentState } from '@/lib/instagramAgent';
 
 interface OwnerMetrics {
   today_revenue_inr: number;
@@ -91,6 +93,8 @@ interface OwnerSnapshot {
   outreachLeads?: OutreachLeadItem[];
   selfMarketing?: SelfMarketingStats;
   trafficStats?: TrafficStats;
+  instagramAgent?: InstagramAgentState;
+  instagramConnected?: boolean;
 }
 
 export default function OwnerPortal() {
@@ -667,6 +671,16 @@ export default function OwnerPortal() {
             </div>
           </div>
         </section>
+
+        {/* Autonomous 24/7 Instagram AI Agent (@nearme_india) */}
+        <InstagramAgentPanel
+          password={password}
+          connected={Boolean(snapshot?.instagramConnected)}
+          initialState={snapshot?.instagramAgent || null}
+          onRefreshOwner={async () => {
+            await fetchSnapshot(password);
+          }}
+        />
 
         {/* 1-Tap WhatsApp Outreach Queue */}
         <section className="bg-slate-900 border border-emerald-500/30 rounded-2xl overflow-hidden">
