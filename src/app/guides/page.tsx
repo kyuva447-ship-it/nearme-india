@@ -6,7 +6,7 @@ import { fetchAllSeoGuides } from '@/lib/seoGuides';
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: 'Indian Bill-Saving, GSTIN & Local Business Guides | NearMe India',
+  title: 'Indian Bill-Saving, GSTIN & Local Business Guides',
   description:
     'Free step-by-step Indian guides on checking hospital bills, car service quotes, Jan Aushadhi generic medicines, GSTIN verification, 15/85 UPI Escrow, and getting free shop leads.',
   alternates: {

@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Shipping & Digital Delivery Policy',
+  description:
+    'NearMe India Shipping & Delivery Policy for instant digital bill audits, 6-digit Delivery OTP escrow releases, and verified local supplier dispatch.',
+  alternates: { canonical: 'https://www.nearme-india.org/shipping-policy' },
+};
 
 export default function ShippingPolicy() {
     return (

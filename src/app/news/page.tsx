@@ -9,7 +9,7 @@ export const revalidate = 300;
 const canonical = 'https://www.nearme-india.org/news';
 
 export const metadata: Metadata = {
-  title: 'Daily India Fair-Price Alerts & Bill Overcharge Newsroom | NearMe India',
+  title: 'Daily India Fair-Price Alerts & Bill Overcharge Newsroom',
   description:
     'Live daily Indian consumer advisories on 22K gold making charges, private hospital bill consumables, fake GSTIN scams, car service overcharging, electricity bills, and free No-GST shop tools.',
   alternates: { canonical },

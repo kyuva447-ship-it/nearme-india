@@ -143,7 +143,7 @@ export async function generateMetadata({
   const data = await getCategoryData(params.city, params.category);
   const canonical = `https://www.nearme-india.org/services/${data.slugPath}`;
   return {
-    title: `${data.title} | NearMe India`,
+    title: data.title,
     description: data.description,
     alternates: {
       canonical,

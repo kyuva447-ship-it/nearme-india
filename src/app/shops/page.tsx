@@ -7,7 +7,7 @@ import ShopsFilterGrid, { type ShopCardSummary } from '@/components/ShopsFilterG
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Verified & Discovered Indian Shops Directory | NearMe India',
+  title: 'Verified & Discovered Indian Shops Directory',
   description:
     'Browse local Indian businesses, car/bike garages, diagnostic labs, hardware suppliers, pharmacies, and service pros across Bengaluru, Hyderabad, Delhi, Mumbai, Pune, and Chennai. Claim your shop free and get 2 customer leads.',
   alternates: {

@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { loadInstagramAgentState } from '@/lib/instagramAgent';
 import { fetchAllSeoGuides } from '@/lib/seoGuides';
 import { fetchSitemapShopEntries } from '@/lib/shopDirectory';
+import { INDEXNOW_HOST, INDEXNOW_KEY, INDEXNOW_KEY_LOCATION } from '@/lib/indexNow';
 
 export const AI_COMPANY_BOARDROOM_KEY = 'ai_company_boardroom_v1';
 export const AI_NEWSROOM_BULLETINS_KEY = 'ai_newsroom_bulletins_v1';
@@ -297,12 +298,11 @@ Return ONLY valid JSON:
 async function pingMultiEngineDiscovery(urls: string[]): Promise<{ okCount: number; totalEngines: number }> {
   let okCount = 0;
   const totalEngines = 4;
-  const key = 'nearmeindia2026indexnowkey9a8b7c6d';
 
   const payload = JSON.stringify({
-    host: 'www.nearme-india.org',
-    key,
-    keyLocation: `${SITE_URL}/${key}.txt`,
+    host: INDEXNOW_HOST,
+    key: INDEXNOW_KEY,
+    keyLocation: INDEXNOW_KEY_LOCATION,
     urlList: urls.slice(0, 25),
   });
 

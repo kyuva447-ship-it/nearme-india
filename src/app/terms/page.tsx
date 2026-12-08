@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Terms of Service',
+  description:
+    'Terms of Service governing NearMe India bill audits, verified merchant listings, Razorpay payments, and T+1 B2B settlements.',
+  alternates: { canonical: 'https://www.nearme-india.org/terms' },
+};
 
 export default function Terms() {
     return (

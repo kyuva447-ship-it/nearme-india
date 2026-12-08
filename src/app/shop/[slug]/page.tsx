@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const canonical = `https://www.nearme-india.org/shop/${shop.slug}`;
-  const title = `${shop.businessName} in ${shop.city} — ${shop.category} | NearMe India`;
+  const title = `${shop.businessName} in ${shop.city} — ${shop.category}`;
   const description = `${shop.businessName} (${shop.category}) in ${shop.city}. Check Fair-Price Trust Score (${shop.trustScore}%), pay safely via Razorpay 15/85 Escrow, audit bills, or claim this business profile free on NearMe India for 2 complimentary customer leads.`;
 
   return {
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical },
     openGraph: {
-      title,
+      title: `${title} | NearMe India`,
       description,
       url: canonical,
       siteName: 'NearMe India',

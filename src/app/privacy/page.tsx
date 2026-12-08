@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy (DPDP Act Compliant)',
+  description:
+    'NearMe India Privacy Policy operated in Bengaluru, Karnataka: how we protect OTP sessions, uploaded bills, and customer privacy under the Indian DPDP Act.',
+  alternates: { canonical: 'https://www.nearme-india.org/privacy' },
+};
 
 export default function PrivacyPolicy() {
     return (

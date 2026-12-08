@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'About NearMe India — Bengaluru Bill Auditor & Local Shop Network',
+  description:
+    'Learn about NearMe India (Bengaluru, Karnataka): unlimited-page Indian bill auditing, No-GST local shop listings, and 15/85 Razorpay UPI Escrow across 19,300+ pincodes.',
+  alternates: { canonical: 'https://www.nearme-india.org/about' },
+};
 
 export default function AboutPage() {
   return (

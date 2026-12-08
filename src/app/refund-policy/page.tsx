@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Cancellation & 48-Hour Refund Policy',
+  description:
+    'NearMe India Cancellation & Refund Policy covering instant digital bill audits and our automated 48-hour 15/85 UPI Escrow refund guarantee.',
+  alternates: { canonical: 'https://www.nearme-india.org/refund-policy' },
+};
 
 export default function RefundPolicy() {
     return (

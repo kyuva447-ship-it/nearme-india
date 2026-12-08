@@ -101,6 +101,9 @@ export async function GET(
 
           <div
             style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               padding: '12px 24px',
               borderRadius: '999px',
               background: 'rgba(15,23,42,0.85)',
@@ -110,7 +113,7 @@ export async function GET(
               color: accent,
             }}
           >
-            SLIDE {slideNum} / 3
+            {`SLIDE ${slideNum} / 3`}
           </div>
         </div>
 
@@ -118,6 +121,7 @@ export async function GET(
         <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
           <div
             style={{
+              display: 'flex',
               fontSize: '26px',
               fontWeight: 800,
               color: accent,
@@ -129,6 +133,7 @@ export async function GET(
 
           <div
             style={{
+              display: 'flex',
               fontSize: '74px',
               fontWeight: 900,
               lineHeight: 1.1,
@@ -156,6 +161,7 @@ export async function GET(
 
           <div
             style={{
+              display: 'flex',
               fontSize: '32px',
               lineHeight: 1.4,
               color: '#e2e8f0',
@@ -205,12 +211,15 @@ export async function GET(
               LINK IN BIO • 100% FREE
             </span>
             <span style={{ fontSize: '22px', fontWeight: 600, color: '#cbd5e1' }}>
-              www.nearme-india.org{ctaPath}
+              {`www.nearme-india.org${ctaPath}`}
             </span>
           </div>
 
           <div
             style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               padding: '16px 32px',
               borderRadius: '18px',
               background: accent,
@@ -219,7 +228,7 @@ export async function GET(
               fontWeight: 900,
             }}
           >
-            {slideNum < 3 ? 'SWIPE NEXT →' : 'SAVE & SHARE ↗'}
+            {slideNum < 3 ? 'SWIPE NEXT ->' : 'SAVE & SHARE'}
           </div>
         </div>
       </div>
