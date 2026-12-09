@@ -253,6 +253,37 @@ Portal: https://www.nearme-india.org (Built in Bengaluru, Karnataka)`;
           </div>
         )}
 
+        {/* Direct Call & WhatsApp Support */}
+        <div className="bg-gradient-to-r from-emerald-950/60 via-slate-950 to-cyan-950/60 border border-emerald-500/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+              Direct Helpline &amp; Business Onboarding Support
+            </p>
+            <p className="text-lg sm:text-xl font-black text-white font-mono">
+              +91 82478 31885
+            </p>
+            <p className="text-xs text-slate-300">
+              Need help listing your shop free, checking a bill, or unlocking leads? Call or WhatsApp us directly.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="tel:+918247831885"
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition-colors"
+            >
+              Call +91 82478 31885
+            </a>
+            <a
+              href="https://wa.me/918247831885?text=Hi%20NearMe%20India%2C%20I%20need%20help%20with%20my%20shop%20listing%20%2F%20bill%20audit"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold transition-colors"
+            >
+              WhatsApp Us
+            </a>
+          </div>
+        </div>
+
         {/* Bengaluru Corporate Compliance Info */}
         <div className="pt-5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
           <div className="space-y-1">
@@ -261,7 +292,11 @@ Portal: https://www.nearme-india.org (Built in Bengaluru, Karnataka)`;
               Built & Operated in Bengaluru, Karnataka, India
             </p>
             <p>
-              Official Platform Desk: <span className="text-emerald-400 font-mono">support@nearme-india.org</span>
+              Phone &amp; WhatsApp:{' '}
+              <a href="tel:+918247831885" className="text-emerald-400 hover:text-emerald-300 font-mono font-bold">
+                +91 82478 31885
+              </a>{' '}
+              · Official Desk: <span className="text-emerald-400 font-mono">support@nearme-india.org</span>
             </p>
           </div>
           <div className="flex items-center gap-4">

@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { validateGstinMod36 } from '@/lib/seeded-marketplace';
 import { buildShopSlug } from '@/lib/shopDirectory';
 import { submitUrlsToIndexNow } from '@/lib/indexNow';
+import { isLaunchFreeMonthActive, LAUNCH_FREE_LEADS_CREDIT } from '@/lib/launchOffer';
 
 export async function GET(req: Request) {
   try {
@@ -71,6 +72,9 @@ export async function POST(req: Request) {
         .eq('merchant_id', merchantId)
         .single();
 
+      const freeLaunchActive = isLaunchFreeMonthActive();
+      const initialFreeLeads = freeLaunchActive ? LAUNCH_FREE_LEADS_CREDIT : 2;
+
       if (!existingWallet) {
         await supabaseAdmin.from('merchant_wallets').insert({
           merchant_id: merchantId,
@@ -80,7 +84,8 @@ export async function POST(req: Request) {
           category: String(category || 'Local Services'),
           gstin: cleanGstin,
           balance_inr: 0,
-          free_leads_remaining: 2,
+          free_leads_remaining: initialFreeLeads,
+          is_verified_pro: freeLaunchActive,
           trust_score: mod36Valid ? 96 : 88,
         });
 
@@ -124,11 +129,14 @@ export async function POST(req: Request) {
           .eq('claim_token', String(token));
       }
 
+      const freeLaunchNow = isLaunchFreeMonthActive();
       await supabaseAdmin.from('autopilot_logs').insert({
         agent_name: '1-Click Claim Engine',
         action_type: 'profile_claimed',
         target_city: String(city || 'Bengaluru'),
-        summary: `${businessName || merchantId} claimed profile${referralCredited ? ` via referral (${cleanReferrer})` : ''} and received 2 FREE lead credits.`,
+        summary: freeLaunchNow
+          ? `${businessName || merchantId} claimed profile under 1-Month Free Launch Offer (Verified Pro + ${LAUNCH_FREE_LEADS_CREDIT} FREE leads).`
+          : `${businessName || merchantId} claimed profile${referralCredited ? ` via referral (${cleanReferrer})` : ''} and received 2 FREE lead credits.`,
         status: 'success',
         revenue_generated_inr: 0,
       });
@@ -141,11 +149,14 @@ export async function POST(req: Request) {
       await submitUrlsToIndexNow([`/shop/${shopSlug}`, '/shops']).catch(() => {});
     }
 
+    const freeLaunchActive = isLaunchFreeMonthActive();
     const res = NextResponse.json({
       status: 'claimed',
       merchant_id: merchantId,
       phone: cleanPhone,
-      free_leads_remaining: 2,
+      free_leads_remaining: freeLaunchActive ? LAUNCH_FREE_LEADS_CREDIT : 2,
+      is_verified_pro: freeLaunchActive,
+      launch_free_offer: freeLaunchActive,
       referral_credited: referralCredited,
     });
     const { signSessionToken } = await import('@/lib/session');

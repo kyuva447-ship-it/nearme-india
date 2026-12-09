@@ -19,6 +19,11 @@ import {
   Gift,
 } from 'lucide-react';
 import { triggerNearMeCheckout } from '@/lib/razorpayClient';
+import {
+  isLaunchFreeMonthActive,
+  LAUNCH_FREE_END_LABEL,
+  LAUNCH_FREE_LEADS_CREDIT,
+} from '@/lib/launchOffer';
 import { useToast } from '@/components/Toast';
 
 interface InvitedLead {
@@ -94,7 +99,12 @@ function ClaimContent() {
       if (res.ok && data.merchant_id) {
         localStorage.setItem('nearme_user_phone', data.phone);
         setClaimedMerchantId(data.merchant_id);
-        toast('Profile claimed! 2 Free Customer Leads unlocked.', 'success');
+        toast(
+          data.launch_free_offer
+            ? `Profile claimed! 1-Month FREE Verified Pro + ${data.free_leads_remaining || LAUNCH_FREE_LEADS_CREDIT} Free Customer Leads unlocked!`
+            : 'Profile claimed! 2 Free Customer Leads unlocked.',
+          'success'
+        );
       } else {
         toast(data.error || 'Could not claim profile', 'error');
       }
@@ -139,8 +149,10 @@ function ClaimContent() {
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
               <Store className="w-6 h-6 text-emerald-400" />
             </div>
-            <span className="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-              2 FREE LEADS INCLUDED
+            <span className="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-bold">
+              {isLaunchFreeMonthActive()
+                ? `1-MONTH FREE PRO + ${LAUNCH_FREE_LEADS_CREDIT} LEADS`
+                : '2 FREE LEADS INCLUDED'}
             </span>
           </div>
 
@@ -148,10 +160,16 @@ function ClaimContent() {
           <>
             <div>
               <h1 className="text-2xl font-black">
-                {inviteInfo ? `Claim ${inviteInfo.business_name}` : 'List Your Shop Free (No GST Needed)'}
+                {inviteInfo
+                  ? `Claim ${inviteInfo.business_name}`
+                  : isLaunchFreeMonthActive()
+                    ? '1-Month FREE Pro Shop Listing (₹0 — No GST)'
+                    : 'List Your Shop Free (No GST Needed)'}
               </h1>
-              <p className="text-xs text-slate-400 mt-1">
-                No GST number required! Register with just your Shop Name &amp; Mobile Number in 30 seconds and unlock 2 free customer leads immediately.
+              <p className="text-xs text-slate-300 mt-1">
+                {isLaunchFreeMonthActive()
+                  ? `Launch Offer till ${LAUNCH_FREE_END_LABEL}: Register in 30 seconds with just your Shop Name & Mobile Number and get Verified Pro (₹299/mo → ₹0) + ${LAUNCH_FREE_LEADS_CREDIT} free customer leads immediately!`
+                  : 'No GST number required! Register with just your Shop Name & Mobile Number in 30 seconds and unlock 2 free customer leads immediately.'}
               </p>
             </div>
 
@@ -208,7 +226,10 @@ function ClaimContent() {
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
                   <>
-                    <ShieldCheck className="w-5 h-5" /> 1-Click Claim &amp; Unlock 2 Free Leads
+                    <ShieldCheck className="w-5 h-5" />{' '}
+                    {isLaunchFreeMonthActive()
+                      ? `Claim FREE + Unlock 1-Month Pro & ${LAUNCH_FREE_LEADS_CREDIT} Leads`
+                      : '1-Click Claim & Unlock 2 Free Leads'}
                   </>
                 )}
               </button>
@@ -220,7 +241,9 @@ function ClaimContent() {
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
               <h2 className="text-xl font-black text-white">{businessName} is Live!</h2>
               <p className="text-xs text-emerald-200">
-                2 Free Leads credited. Pre-load wallet or upgrade to Verified Pro to rank #1 in {city}.
+                {isLaunchFreeMonthActive()
+                  ? `1-Month FREE Verified Pro Badge + ${LAUNCH_FREE_LEADS_CREDIT} Free Customer Leads activated (₹0 till ${LAUNCH_FREE_END_LABEL})! Open your Dashboard now.`
+                  : `2 Free Leads credited. Pre-load wallet or upgrade to Verified Pro to rank #1 in ${city}.`}
               </p>
             </div>
 
@@ -354,12 +377,20 @@ function ClaimContent() {
                   48h Refund Policy
                 </Link>
               </div>
-              <Link
-                href="/contact"
-                className="text-emerald-300 hover:text-emerald-200 font-bold flex items-center gap-1"
-              >
-                24/7 Support <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              <div className="flex items-center gap-3">
+                <a
+                  href="tel:+918247831885"
+                  className="text-cyan-300 hover:text-cyan-200 font-mono font-bold"
+                >
+                  Call/WA: +91 82478 31885
+                </a>
+                <Link
+                  href="/contact"
+                  className="text-emerald-300 hover:text-emerald-200 font-bold flex items-center gap-1"
+                >
+                  24/7 Support <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </aside>

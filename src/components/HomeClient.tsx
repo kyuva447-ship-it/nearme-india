@@ -821,9 +821,27 @@ export default function HomeClient() {
       {/* Clean Compliance Footer */}
       <footer className="w-full bg-slate-950/90 border-t border-slate-800/80 py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p className="font-semibold text-slate-200">
-            NearMe India · Built in Bengaluru, Karnataka · https://www.nearme-india.org
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
+            <p className="font-semibold text-slate-200">
+              NearMe India · Built in Bengaluru, Karnataka
+            </p>
+            <span className="hidden sm:inline text-slate-600">·</span>
+            <a
+              href="tel:+918247831885"
+              className="font-mono font-bold text-emerald-300 hover:text-emerald-200 transition-colors"
+            >
+              Call: +91 82478 31885
+            </a>
+            <span className="hidden sm:inline text-slate-600">·</span>
+            <a
+              href="https://wa.me/918247831885"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-cyan-300 hover:text-cyan-200 transition-colors"
+            >
+              WhatsApp Support
+            </a>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/tools" className="text-emerald-300 hover:text-emerald-200 font-semibold">Free Tools</Link>
             <Link href="/tools/free-bill-maker" className="text-cyan-300 hover:text-cyan-200 font-semibold">Free Bill Maker</Link>

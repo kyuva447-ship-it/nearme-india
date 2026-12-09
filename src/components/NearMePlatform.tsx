@@ -35,6 +35,7 @@ import {
   ZONE_WHOLESALE_INDEX,
 } from '@/lib/seeded-marketplace';
 import { triggerNearMeCheckout } from '@/lib/razorpayClient';
+import { isLaunchFreeMonthActive, LAUNCH_FREE_END_LABEL } from '@/lib/launchOffer';
 import PhoneAuthModal from './QuickAuthModal';
 import UpiFallbackModal from './UpiFallbackModal';
 import SavingsPassModal from './SavingsPassModal';
@@ -720,7 +721,11 @@ export default function NearMePlatform({
         >
           <Layers className="w-4 h-4 text-emerald-400 mb-1" />
           <p className="text-xs font-extrabold leading-tight truncate">{uiCopy.tab1}</p>
-          <p className="text-[11px] text-emerald-300">Spot extra charges · ₹49 / ₹199</p>
+          <p className="text-[11px] text-emerald-300">
+            {isLaunchFreeMonthActive()
+              ? `100% FREE till ${LAUNCH_FREE_END_LABEL} (₹0)`
+              : 'Spot extra charges · ₹49 / ₹199'}
+          </p>
         </button>
 
         <button
@@ -762,7 +767,11 @@ export default function NearMePlatform({
         >
           <Store className="w-4 h-4 text-fuchsia-400 mb-1" />
           <p className="text-xs font-extrabold leading-tight truncate">{uiCopy.tab4}</p>
-          <p className="text-[11px] text-fuchsia-300">Free Listing + 2 Leads · ₹299 Pro</p>
+          <p className="text-[11px] text-fuchsia-300">
+            {isLaunchFreeMonthActive()
+              ? '1-Month FREE Pro + 25 Leads'
+              : 'Free Listing + 2 Leads · ₹299 Pro'}
+          </p>
         </button>
       </div>
 
@@ -776,7 +785,9 @@ export default function NearMePlatform({
                 Unlimited-Page Bill &amp; Quote Checker (1 to 500+ Pages)
               </h2>
               <p className="text-xs text-gray-300 mt-0.5">
-                ₹49 Standard Bill Check • ₹199 Large Bill Audit (₹10,000+ bills) • Works with any page count
+                {isLaunchFreeMonthActive()
+                  ? `1-Month Launch Offer: 100% FREE (₹0 till ${LAUNCH_FREE_END_LABEL}) • No Card Needed • Works with any page count`
+                  : '₹49 Standard Bill Check • ₹199 Large Bill Audit (₹10,000+ bills) • Works with any page count'}
               </p>
             </div>
             {attachments.length > 0 && (
@@ -1469,7 +1480,9 @@ export default function NearMePlatform({
                   Verified Local Shops &amp; Live Orders Marketplace
                 </h3>
                 <p className="text-xs text-gray-400">
-                  List your shop free in 60 seconds (+ 2 free customer leads) or upgrade to Gold Pro (₹299/mo) to rank #1
+                  {isLaunchFreeMonthActive()
+                    ? `1-Month Free Launch: List your shop free in 30 seconds + get Verified Gold Pro (₹0) & 25 free customer leads till ${LAUNCH_FREE_END_LABEL}!`
+                    : 'List your shop free in 60 seconds (+ 2 free customer leads) or upgrade to Gold Pro (₹299/mo) to rank #1'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1478,29 +1491,31 @@ export default function NearMePlatform({
                   className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl flex items-center gap-1.5"
                 >
                   <Store className="w-4 h-4" />
-                  List Shop Free (2 Leads)
+                  {isLaunchFreeMonthActive() ? 'Claim 1-Month FREE Pro + 25 Leads' : 'List Shop Free (2 Leads)'}
                 </Link>
-                <button
-                  type="button"
-                  onClick={() =>
-                    triggerNearMeCheckout({
-                      itemName: 'NearMe India Verified Gold Pro (Monthly)',
-                      amountInRupees: 299,
-                      actionType: 'pro_subscription',
-                      onSuccess: () => {
-                        setAiTwinActive(true);
-                        toast('Verified Gold Pro (₹299/mo) Activated!', 'success');
-                      },
-                      onFallback: () => {
-                        toast('UPI checkout dismissed — you can also upgrade anytime on /pricing.', 'info');
-                      },
-                    })
-                  }
-                  className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl flex items-center gap-1.5"
-                >
-                  <Zap className="w-4 h-4" />
-                  {aiTwinActive ? 'Gold Pro Active ✓' : 'Boost #1 Pro (₹299/mo)'}
-                </button>
+                {!isLaunchFreeMonthActive() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerNearMeCheckout({
+                        itemName: 'NearMe India Verified Gold Pro (Monthly)',
+                        amountInRupees: 299,
+                        actionType: 'pro_subscription',
+                        onSuccess: () => {
+                          setAiTwinActive(true);
+                          toast('Verified Gold Pro (₹299/mo) Activated!', 'success');
+                        },
+                        onFallback: () => {
+                          toast('UPI checkout dismissed — you can also upgrade anytime on /pricing.', 'info');
+                        },
+                      })
+                    }
+                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl flex items-center gap-1.5"
+                  >
+                    <Zap className="w-4 h-4" />
+                    {aiTwinActive ? 'Gold Pro Active ✓' : 'Boost #1 Pro (₹299/mo)'}
+                  </button>
+                )}
               </div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">

@@ -1,9 +1,16 @@
 'use client';
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
+import { CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
 import { useToast } from '@/components/Toast';
 import UpiFallbackModal from '@/components/UpiFallbackModal';
 import SavingsPassModal from '@/components/SavingsPassModal';
+import {
+  isLaunchFreeMonthActive,
+  getLaunchFreeDaysRemaining,
+  LAUNCH_FREE_END_LABEL,
+  LAUNCH_FREE_LEADS_CREDIT,
+} from '@/lib/launchOffer';
 
 export default function PricingPage() {
   const { toast } = useToast();
@@ -133,6 +140,46 @@ export default function PricingPage() {
             Instant Razorpay Live UPI &amp; Card checkout · Start free with 2 customer leads, top up only when you grow.
           </p>
         </div>
+
+        {/* 1-Month 100% FREE Launch Offer Banner (Preserves all standard Razorpay plans below) */}
+        {isLaunchFreeMonthActive() && (
+          <div className="bg-gradient-to-r from-emerald-950/90 via-teal-950/90 to-cyan-950/90 border-2 border-emerald-400/60 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" /> 1-Month Free Launch Offer ({getLaunchFreeDaysRemaining()} Days Left)
+              </span>
+              <span className="text-xs font-mono text-cyan-300 font-bold">
+                Valid until {LAUNCH_FREE_END_LABEL} · ₹0 Payment Required
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              Try Everything on NearMe India 100% FREE for 1 Full Month!
+            </h2>
+            <p className="text-sm text-slate-200 leading-relaxed max-w-3xl">
+              To welcome Indian families and local businesses, every core feature is unlocked for <strong className="text-emerald-300">₹0 until {LAUNCH_FREE_END_LABEL}</strong>: unlimited bill checks, all 6 calculators &amp; Free WhatsApp Bill Maker, plus a <strong className="text-amber-300">Free Verified Pro Shop Listing (normally ₹299/mo) + {LAUNCH_FREE_LEADS_CREDIT} Free Customer Leads</strong>. Standard Razorpay pricing below applies only after the free launch month ends.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                href="/claim"
+                className="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black flex items-center gap-1.5 transition-colors"
+              >
+                Claim Free Verified Pro Shop (₹0) <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/#auditor"
+                className="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black flex items-center gap-1.5 transition-colors"
+              >
+                Audit Any Bill Free (₹0) <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/tools"
+                className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+              >
+                Open All 6 Free Tools
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Low-Friction Instant Entry Strip (₹49 & ₹299/mo Verified Pro) */}
         <div className="grid md:grid-cols-2 gap-6">

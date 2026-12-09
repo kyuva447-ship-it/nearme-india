@@ -20,6 +20,11 @@ import PWAInstallButton from './PWAInstallButton';
 import { useToast } from './Toast';
 import { LANGUAGES, normalizeLang } from '@/lib/i18n';
 import type { SupportedLang } from '@/lib/autonomousStore';
+import {
+  isLaunchFreeMonthActive,
+  getLaunchFreeDaysRemaining,
+  LAUNCH_FREE_END_LABEL,
+} from '@/lib/launchOffer';
 
 export default function TelemetryBar() {
   const [showAuth, setShowAuth] = useState(false);
@@ -103,6 +108,25 @@ export default function TelemetryBar() {
         />
       )}
       <header className="w-full bg-slate-950/95 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-40">
+        {isLaunchFreeMonthActive() && (
+          <div className="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white px-3 py-1.5 text-center text-[11px] sm:text-xs font-extrabold flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+            <span>
+              1-MONTH FREE LAUNCH: Everything ₹0 till {LAUNCH_FREE_END_LABEL} ({getLaunchFreeDaysRemaining()} days left) — Free Bill Audits, Free Verified Pro Shop Listing &amp; Free Leads!
+            </span>
+            <Link
+              href="/claim"
+              className="px-2.5 py-0.5 rounded-md bg-slate-950/90 hover:bg-slate-900 text-emerald-300 text-[11px] font-black transition-colors"
+            >
+              Claim Free Pro →
+            </Link>
+            <a
+              href="tel:+918247831885"
+              className="px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-mono font-bold transition-colors"
+            >
+              Call/WA: +91 82478 31885
+            </a>
+          </div>
+        )}
         <div className="h-0.5 w-full bg-gradient-to-r from-emerald-400 via-cyan-400 via-amber-400 to-violet-500" />
 
       {/* Primary Top Bar */}

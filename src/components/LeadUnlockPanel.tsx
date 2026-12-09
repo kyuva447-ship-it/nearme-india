@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { triggerNearMeCheckout } from '@/lib/razorpayClient';
 import { useToast } from './Toast';
+import { isLaunchFreeMonthActive, LAUNCH_FREE_END_LABEL } from '@/lib/launchOffer';
 
 interface LeadItem {
   id: string;
@@ -70,9 +71,11 @@ export default function LeadUnlockPanel({ phone }: { phone: string }) {
 
       if (res.ok && data.status === 'unlocked') {
         toast(
-          data.used_free_lead
-            ? `Lead unlocked using free credit (${data.free_leads_remaining} free left)!`
-            : 'Lead unlocked for ₹49 from wallet!',
+          data.launch_free_offer
+            ? `Customer phone unlocked FREE (₹0 Launch Offer till ${LAUNCH_FREE_END_LABEL})!`
+            : data.used_free_lead
+              ? `Lead unlocked using free credit (${data.free_leads_remaining} free left)!`
+              : 'Lead unlocked for ₹49 from wallet!',
           'success'
         );
         await loadInbox();
@@ -173,10 +176,12 @@ export default function LeadUnlockPanel({ phone }: { phone: string }) {
             <Zap className="w-4 h-4 text-amber-400" />
           </div>
           <p className="text-3xl font-black text-amber-400 tabular-nums">
-            {wallet?.free_leads_remaining ?? 2} / 2
+            {isLaunchFreeMonthActive() ? 'FREE' : `${wallet?.free_leads_remaining ?? 2} / 2`}
           </p>
           <p className="text-xs text-gray-400">
-            First 2 customer numbers unlock free. Subsequent leads cost ₹49/unlock.
+            {isLaunchFreeMonthActive()
+              ? `1-Month Launch Offer: Unlock customer phones for ₹0 till ${LAUNCH_FREE_END_LABEL}!`
+              : 'First 2 customer numbers unlock free. Subsequent leads cost ₹49/unlock.'}
           </p>
         </div>
 
@@ -250,6 +255,8 @@ export default function LeadUnlockPanel({ phone }: { phone: string }) {
                   >
                     {busyId === lead.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : isLaunchFreeMonthActive() ? (
+                      'Unlock Phone FREE (₹0 Offer)'
                     ) : wallet && wallet.free_leads_remaining > 0 ? (
                       'Unlock Free Lead'
                     ) : (

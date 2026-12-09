@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { isLaunchFreeMonthActive } from '@/lib/launchOffer';
 
 const LEAD_UNLOCK_FEE_INR = 49;
 
@@ -112,6 +113,46 @@ export async function POST(req: Request) {
         status: 'unlocked',
         ...rpcResult,
       });
+    }
+
+    // During 1-Month Free Launch Offer, unlock customer leads for ₹0 automatically on the server
+    if (isLaunchFreeMonthActive()) {
+      const { data: leadRow } = await supabaseAdmin
+        .from('lead_unlocks')
+        .select('id, merchant_id, customer_phone')
+        .eq('id', String(leadId))
+        .eq('merchant_id', String(merchantId))
+        .single();
+
+      if (leadRow) {
+        await supabaseAdmin
+          .from('lead_unlocks')
+          .update({
+            unlocked: true,
+            fee_charged_inr: 0,
+            unlocked_at: new Date().toISOString(),
+          })
+          .eq('id', String(leadId))
+          .eq('merchant_id', String(merchantId));
+
+        await supabaseAdmin.from('autopilot_logs').insert({
+          agent_name: '1-Month Free Launch Engine',
+          action_type: 'lead_unlock_free_launch',
+          summary: `Merchant ${merchantId} unlocked lead ${leadId} for ₹0 under 1-Month Free Launch Offer.`,
+          status: 'success',
+          revenue_generated_inr: 0,
+          metadata: { merchant_id: merchantId, lead_id: leadId },
+        });
+
+        return NextResponse.json({
+          status: 'unlocked',
+          ok: true,
+          used_free_lead: true,
+          launch_free_offer: true,
+          fee_charged_inr: 0,
+          customer_phone: leadRow.customer_phone,
+        });
+      }
     }
 
     // Wallet has < ₹49 and 0 free leads left -> notify UI to initiate tracked Razorpay checkout
