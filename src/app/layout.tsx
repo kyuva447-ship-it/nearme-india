@@ -101,7 +101,6 @@ const structuredData = [
     '@id': `${siteUrl}/#localbusiness`,
     name: 'NearMe India',
     url: siteUrl,
-    telephone: '+91-8247831885',
     description: siteDescription,
     priceRange: '₹49 - ₹999',
     address: {

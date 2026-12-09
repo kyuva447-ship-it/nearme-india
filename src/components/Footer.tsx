@@ -15,21 +15,6 @@ export default function Footer() {
               Built in Bengaluru, Karnataka, India
             </p>
             <div className="mt-4 text-xs space-y-1">
-              <p>
-                Helpline &amp; WhatsApp:{' '}
-                <a href="tel:+918247831885" className="text-emerald-400 hover:text-emerald-300 font-mono font-bold">
-                  +91 82478 31885
-                </a>{' '}
-                ·{' '}
-                <a
-                  href="https://wa.me/918247831885"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 font-semibold"
-                >
-                  WhatsApp Chat
-                </a>
-              </p>
               <p>Platform Support: support@nearme-india.org (On-Site 24/7 Self-Support Desk)</p>
               <p>Headquarters: Bengaluru, Karnataka, India</p>
             </div>

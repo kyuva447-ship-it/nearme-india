@@ -377,20 +377,12 @@ function ClaimContent() {
                   48h Refund Policy
                 </Link>
               </div>
-              <div className="flex items-center gap-3">
-                <a
-                  href="tel:+918247831885"
-                  className="text-cyan-300 hover:text-cyan-200 font-mono font-bold"
-                >
-                  Call/WA: +91 82478 31885
-                </a>
-                <Link
-                  href="/contact"
-                  className="text-emerald-300 hover:text-emerald-200 font-bold flex items-center gap-1"
-                >
-                  24/7 Support <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              <Link
+                href="/contact"
+                className="text-emerald-300 hover:text-emerald-200 font-bold flex items-center gap-1"
+              >
+                24/7 Support <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </aside>

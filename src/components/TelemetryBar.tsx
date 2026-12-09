@@ -119,12 +119,6 @@ export default function TelemetryBar() {
             >
               Claim Free Pro →
             </Link>
-            <a
-              href="tel:+918247831885"
-              className="px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-mono font-bold transition-colors"
-            >
-              Call/WA: +91 82478 31885
-            </a>
           </div>
         )}
         <div className="h-0.5 w-full bg-gradient-to-r from-emerald-400 via-cyan-400 via-amber-400 to-violet-500" />
