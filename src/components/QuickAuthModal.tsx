@@ -119,7 +119,7 @@ export default function QuickAuthModal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          phone: phone || '8247831885',
+          phone: phone || '',
           pin: ownerPin.trim(),
           name: name.trim() || 'NearMe Admin',
         }),

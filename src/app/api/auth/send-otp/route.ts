@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { otpMemoryStore } from '@/lib/otpStore';
 
-const MASTER_ADMIN_PHONE = '8247831885';
+const MASTER_ADMIN_PHONE = (process.env.OWNER_PHONE || '').replace(/\D/g, '').slice(-10);
 
 async function tryWhatsAppDelivery(cleanPhone: string, otp: string): Promise<boolean> {
   const waToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();

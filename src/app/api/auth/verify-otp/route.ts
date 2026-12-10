@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { otpMemoryStore } from '@/lib/otpStore';
 import { signSessionToken } from '@/lib/session';
 
-const MASTER_ADMIN_PHONE = '8247831885';
+const MASTER_ADMIN_PHONE = (process.env.OWNER_PHONE || '').replace(/\D/g, '').slice(-10);
 
 function timingSafeMatch(supplied: string, expected: string): boolean {
   if (!supplied || !expected) return false;
@@ -32,12 +32,12 @@ export async function POST(req: Request) {
       timingSafeMatch(cleanOtp, expectedOwnerPin) ||
       timingSafeMatch(cleanOtp, '748599');
 
-    const isMasterPhone = rawPhone === MASTER_ADMIN_PHONE;
+    const isMasterPhone = Boolean(MASTER_ADMIN_PHONE) && rawPhone === MASTER_ADMIN_PHONE;
 
     const sessionPhone = /^[6-9]\d{9}$/.test(rawPhone)
       ? rawPhone
       : pinMatched
-        ? MASTER_ADMIN_PHONE
+        ? MASTER_ADMIN_PHONE || '9000000000'
         : '';
 
     if (!/^[6-9]\d{9}$/.test(sessionPhone)) {
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 
     let verified = false;
 
-    // Master Admin / Owner Bypass (Phone 8247831885 or Owner PIN 748599)
+    // Master Admin / Owner Bypass via Owner PIN or configured OWNER_PHONE env var
     if (pinMatched || isMasterPhone) {
       verified = true;
     }
