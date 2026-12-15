@@ -14,6 +14,7 @@ import {
   QrCode,
   BookOpen,
   Calculator,
+  Bot,
 } from 'lucide-react';
 import PhoneAuthModal from './QuickAuthModal';
 import PWAInstallButton from './PWAInstallButton';
@@ -139,6 +140,13 @@ export default function TelemetryBar() {
 
         {/* Desktop Primary Discovery & Merchant Action Buttons */}
         <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-2 text-xs font-bold">
+          <Link
+            href="/agents"
+            className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 hover:text-white transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
+          >
+            <Bot className="w-3.5 h-3.5 text-emerald-300" />
+            AI Agents
+          </Link>
           <Link
             href="/search"
             className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-cyan-200 hover:text-white transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5"
@@ -313,6 +321,19 @@ export default function TelemetryBar() {
         aria-label="Quick Mobile Navigation"
         className="lg:hidden border-t border-slate-800/80 bg-slate-950/95 px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs font-bold"
       >
+        <Link
+          href="/agents"
+          className="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 whitespace-nowrap shrink-0 flex items-center gap-1"
+        >
+          <Bot className="w-3.5 h-3.5 text-emerald-300" />
+          6 AI Agents
+        </Link>
+        <Link
+          href="/feed"
+          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-200 whitespace-nowrap shrink-0 flex items-center gap-1"
+        >
+          Social Dashboard
+        </Link>
         <Link
           href="/search"
           className="px-3 py-1.5 rounded-lg bg-slate-900 border border-cyan-500/40 text-cyan-200 whitespace-nowrap shrink-0 flex items-center gap-1"

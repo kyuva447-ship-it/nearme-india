@@ -136,7 +136,7 @@ jobs:
         if: always()
         run: |
           FAIL=0
-          for path in "/" "/tools" "/tools/free-bill-maker" "/tools/gold-making-charges-calculator" "/tools/gst-and-gstin-checker" "/news" "/feed" "/instagram-feed.xml" "/services/hyderabad" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/rss.xml" "/llms.txt" "/api/verify" "/api/instagram/card/health-check"; do
+          for path in "/" "/agents" "/tools" "/tools/free-bill-maker" "/tools/gold-making-charges-calculator" "/tools/gst-and-gstin-checker" "/news" "/feed" "/instagram-feed.xml" "/services/hyderabad" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/rss.xml" "/llms.txt" "/api/verify" "/api/instagram/card/health-check"; do
             CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${path}")
             echo "WATCHDOG ${path} -> HTTP ${CODE}"
             if [ "$CODE" != "200" ]; then

@@ -1122,3 +1122,49 @@ export async function runAutonomousInstagramCycle(options?: {
     summary: state.lastStatusSummary,
   };
 }
+
+let selfRefreshInFlight: Promise<InstagramAgentState> | null = null;
+const SELF_REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000; // Auto-generate a fresh social campaign every 12 hours with zero external secrets
+
+export async function ensureFreshSocialCampaigns(): Promise<InstagramAgentState> {
+  if (selfRefreshInFlight) {
+    return selfRefreshInFlight;
+  }
+
+  selfRefreshInFlight = (async () => {
+    const state = await loadInstagramAgentState();
+    if (!state.enabled && state.posts.length > 0) {
+      return state;
+    }
+
+    const newestCreatedMs = state.posts[0]?.createdAt ? Date.parse(state.posts[0].createdAt) : 0;
+    const isStale =
+      state.posts.length === 0 ||
+      !Number.isFinite(newestCreatedMs) ||
+      Date.now() - newestCreatedMs >= SELF_REFRESH_INTERVAL_MS;
+
+    if (!isStale) {
+      return state;
+    }
+
+    try {
+      const freshPost = await generateAutonomousInstagramPost(state.posts.length);
+      const nowIso = new Date().toISOString();
+      state.posts = [freshPost, ...state.posts].slice(0, 24);
+      state.lastRunAt = nowIso;
+      state.lastStatusSummary = `Self-generated fresh campaign "${freshPost.slides[0].headline}" automatically (Zero-Key 12h Autopilot).`;
+      await saveInstagramAgentState(state);
+    } catch {
+      // Preserve existing posts safely if generation fails
+    }
+
+    return state;
+  })();
+
+  try {
+    return await selfRefreshInFlight;
+  } finally {
+    selfRefreshInFlight = null;
+  }
+}
+

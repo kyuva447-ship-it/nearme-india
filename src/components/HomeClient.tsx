@@ -26,13 +26,28 @@ import {
   Stethoscope,
   Wrench,
   Zap,
+  FileSearch,
+  Globe,
+  Scale,
+  Pill,
+  ShieldAlert,
 } from 'lucide-react';
 import NearMePlatform from '@/components/NearMePlatform';
 import ViralShareBar from '@/components/ViralShareBar';
 import { COPY_BY_LANG, normalizeLang } from '@/lib/i18n';
 import { SEEDED_MERCHANTS } from '@/lib/seeded-marketplace';
+import { AI_AGENTS_CATALOG, type AgentId } from '@/lib/aiAgentsCatalog';
 import type { SupportedLang } from '@/lib/autonomousStore';
 import { useToast } from '@/components/Toast';
+
+const HOME_AGENT_ICONS: Record<AgentId, React.ComponentType<{ className?: string }>> = {
+  'bill-negotiator': FileSearch,
+  'price-scout': Globe,
+  'consumer-rights': Scale,
+  'shop-growth': Store,
+  'medicine-saver': Pill,
+  'scam-contract-shield': ShieldAlert,
+};
 
 const POPULAR_SERVICE_LINKS = [
   { label: 'Plumber', href: '/search?q=Plumber' },
@@ -353,6 +368,78 @@ export default function HomeClient() {
                 {item.label}
               </Link>
             ))}
+          </div>
+        </section>
+
+        {/* Interactive 6-Agent AI Studio Section (Immediate 1-Tap Live Value) */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-emerald-400">
+                AI Agents Studio · Live Streaming · Photo &amp; Voice Ready · No Login
+              </p>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                Try 6 Live AI Agents Built for Indian Bills, Fair Prices &amp; Shop Growth
+              </h2>
+            </div>
+            <Link
+              href="/agents"
+              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+            >
+              Open Full AI Studio <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {AI_AGENTS_CATALOG.map((agent) => {
+              const Icon = HOME_AGENT_ICONS[agent.id];
+              const demoPreset = agent.presets[0];
+              const autoRunHref = `/agents?agent=${encodeURIComponent(agent.id)}&prompt=${encodeURIComponent(
+                demoPreset.prompt
+              )}&autorun=1`;
+
+              return (
+                <div
+                  key={agent.id}
+                  className="rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 p-5 flex flex-col justify-between gap-4 transition-colors"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="w-9 h-9 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4 text-emerald-400" />
+                      </div>
+                      <span className="text-[11px] text-slate-400">
+                        {agent.audienceLabel}
+                        {agent.usesLiveWebSearch ? ' · Live Search' : ''}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-white leading-snug">
+                        {agent.name}
+                      </h3>
+                      <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                        {agent.tagline}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                    <Link
+                      href={autoRunHref}
+                      className="text-xs font-bold text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 transition-colors"
+                    >
+                      Run Live Demo <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      href={`/agents?agent=${encodeURIComponent(agent.id)}`}
+                      className="text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+                    >
+                      Ask Your Own
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -825,10 +912,11 @@ export default function HomeClient() {
             NearMe India · Built in Bengaluru, Karnataka · https://www.nearme-india.org
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/agents" className="text-emerald-300 hover:text-emerald-200 font-semibold">AI Agents Studio</Link>
             <Link href="/tools" className="text-emerald-300 hover:text-emerald-200 font-semibold">Free Tools</Link>
             <Link href="/tools/free-bill-maker" className="text-cyan-300 hover:text-cyan-200 font-semibold">Free Bill Maker</Link>
             <Link href="/news" className="text-amber-300 hover:text-amber-200 font-semibold">Consumer Alerts</Link>
-            <Link href="/feed" className="text-fuchsia-300 hover:text-fuchsia-200 font-semibold">Visual Feed</Link>
+            <Link href="/feed" className="text-fuchsia-300 hover:text-fuchsia-200 font-semibold">Social Dashboard</Link>
             <Link href="/shops" className="text-cyan-300 hover:text-cyan-200 font-semibold">Live Shops Directory</Link>
             <Link href="/guides" className="text-emerald-300 hover:text-emerald-200 font-semibold">Bill &amp; Business Guides</Link>
             <Link href="/card" className="text-amber-300 hover:text-amber-200 font-semibold">Free Shop QR Card</Link>

@@ -1,9 +1,5 @@
 import { NextResponse } from 'next/server';
-import {
-  generateAutonomousInstagramPost,
-  loadInstagramAgentState,
-  saveInstagramAgentState,
-} from '@/lib/instagramAgent';
+import { ensureFreshSocialCampaigns } from '@/lib/instagramAgent';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,22 +16,9 @@ function escapeXml(str: string): string {
 }
 
 export async function GET() {
-  const state = await loadInstagramAgentState();
-  let posts = state.posts;
-
-  // Ensure the feed always has at least 1 rich AI campaign ready on Day 1
-  if (posts.length === 0) {
-    try {
-      const firstPost = await generateAutonomousInstagramPost(0);
-      state.posts = [firstPost];
-      state.lastRunAt = new Date().toISOString();
-      state.lastStatusSummary = `Auto-generated first campaign "${firstPost.slides[0].headline}" for live RSS & visual feed.`;
-      await saveInstagramAgentState(state);
-      posts = state.posts;
-    } catch {
-      posts = [];
-    }
-  }
+  // Automatically generates a fresh campaign every 12 hours with zero Vercel keys or cron secrets
+  const state = await ensureFreshSocialCampaigns();
+  const posts = state.posts;
 
   const itemsXml = posts
     .slice(0, 20)
