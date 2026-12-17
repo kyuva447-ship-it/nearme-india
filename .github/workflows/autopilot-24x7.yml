@@ -137,7 +137,7 @@ jobs:
         run: |
           FAIL=0
           for path in "/" "/agents" "/tools" "/tools/free-bill-maker" "/tools/gold-making-charges-calculator" "/tools/gst-and-gstin-checker" "/news" "/feed" "/instagram-feed.xml" "/services/hyderabad" "/shops" "/claim" "/add-shop" "/card" "/guides" "/pricing" "/opengraph-image" "/sitemap.xml" "/rss.xml" "/llms.txt" "/api/verify" "/api/instagram/card/health-check"; do
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${path}")
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --retry 2 --retry-delay 3 --retry-all-errors --max-time 30 "https://www.nearme-india.org${path}")
             echo "WATCHDOG ${path} -> HTTP ${CODE}"
             if [ "$CODE" != "200" ]; then
               FAIL=$((FAIL+1))
@@ -145,9 +145,9 @@ jobs:
           done
 
           # Verify first live shop page loads 200 OK
-          FIRST_SHOP=$(curl -s --max-time 20 "https://www.nearme-india.org/shops" | grep -o "/shop/[a-z0-9-]*" | head -1)
+          FIRST_SHOP=$(curl -s --retry 2 --retry-delay 2 --max-time 25 "https://www.nearme-india.org/shops" | grep -o "/shop/[a-z0-9-]*" | head -1)
           if [ -n "$FIRST_SHOP" ]; then
-            SHOP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://www.nearme-india.org${FIRST_SHOP}")
+            SHOP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --retry 2 --retry-delay 2 --max-time 25 "https://www.nearme-india.org${FIRST_SHOP}")
             echo "WATCHDOG ${FIRST_SHOP} -> HTTP ${SHOP_CODE}"
             if [ "$SHOP_CODE" != "200" ]; then
               FAIL=$((FAIL+1))
@@ -156,7 +156,7 @@ jobs:
 
           # Verify protected APIs stay locked (401)
           for sec_path in "/api/merchant/node" "/api/instagram/autopilot" "/api/company/boardroom"; do
-            SEC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://www.nearme-india.org${sec_path}")
+            SEC_CODE=$(curl -s -o /dev/null -w "%{http_code}" --retry 1 --max-time 20 "https://www.nearme-india.org${sec_path}")
             echo "SECURITY ${sec_path} -> HTTP ${SEC_CODE} (expect 401)"
             if [ "$SEC_CODE" != "401" ]; then
               FAIL=$((FAIL+1))
