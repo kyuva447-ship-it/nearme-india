@@ -68,7 +68,7 @@ BEGIN
 END
 $$;
 
--- 4. Ensure reporting views respect caller permissions (fixes security_definer_view warning)
+-- 4. Ensure reporting views respect caller permissions (fixes security_definer_view error)
 DO $$
 BEGIN
     IF EXISTS (
@@ -76,7 +76,8 @@ BEGIN
         WHERE schemaname = 'public' AND viewname = 'owner_metrics'
     ) THEN
         ALTER VIEW public.owner_metrics SET (security_invoker = true);
-        REVOKE ALL ON public.owner_metrics FROM anon, authenticated;
+        REVOKE ALL ON public.owner_metrics FROM PUBLIC, anon, authenticated;
+        GRANT SELECT ON public.owner_metrics TO service_role;
     END IF;
 END
 $$;

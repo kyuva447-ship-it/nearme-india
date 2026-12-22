@@ -116,7 +116,7 @@ export default async function PublicShopPage({ params }: PageProps) {
     <div className="min-h-screen bg-slate-950 text-white py-10 px-4 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       <main className="max-w-5xl mx-auto space-y-6">

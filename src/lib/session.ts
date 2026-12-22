@@ -1,12 +1,14 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 
+const RUNTIME_SESSION_FALLBACK = crypto.randomBytes(32).toString('hex');
+
 function getSessionSecret(): string {
   return (
     process.env.SESSION_SECRET ||
     process.env.RAZORPAY_KEY_SECRET ||
     process.env.OWNER_PASSWORD ||
-    'nearme-india-dev-session-secret'
+    RUNTIME_SESSION_FALLBACK
   ).trim();
 }
 

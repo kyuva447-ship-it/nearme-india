@@ -212,8 +212,8 @@ BEGIN
 END;
 $$;
 
--- 8. Owner Metrics Live Reporting View
-CREATE OR REPLACE VIEW owner_metrics AS
+-- 8. Owner Metrics Live Reporting View (respects caller permissions)
+CREATE OR REPLACE VIEW owner_metrics WITH (security_invoker = true) AS
 SELECT
     COALESCE(SUM(CASE WHEN status IN ('captured', 'completed') AND created_at >= DATE_TRUNC('day', NOW()) THEN platform_fee_inr ELSE 0 END), 0) AS today_revenue_inr,
     COALESCE(SUM(CASE WHEN status IN ('captured', 'completed') THEN platform_fee_inr ELSE 0 END), 0) AS total_revenue_inr,

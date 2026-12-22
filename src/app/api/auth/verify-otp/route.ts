@@ -28,9 +28,7 @@ export async function POST(req: Request) {
 
     const pinMatched =
       timingSafeMatch(cleanPin, expectedOwnerPin) ||
-      timingSafeMatch(cleanPin, '748599') ||
-      timingSafeMatch(cleanOtp, expectedOwnerPin) ||
-      timingSafeMatch(cleanOtp, '748599');
+      timingSafeMatch(cleanOtp, expectedOwnerPin);
 
     const isMasterPhone = Boolean(MASTER_ADMIN_PHONE) && rawPhone === MASTER_ADMIN_PHONE;
 
